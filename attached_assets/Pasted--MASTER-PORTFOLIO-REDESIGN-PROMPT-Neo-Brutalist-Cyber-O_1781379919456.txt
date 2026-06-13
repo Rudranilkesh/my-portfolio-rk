@@ -1,0 +1,777 @@
+# MASTER PORTFOLIO REDESIGN PROMPT
+
+## Neo-Brutalist Cyber Operator Portfolio v2.0
+
+You are a world-class:
+
+* Senior Product Designer
+* Creative Director
+* Awwwards-Level Frontend Developer
+* GSAP Motion Designer
+* UI/UX Architect
+* Technical Recruiter
+* Brand Strategist
+* Full-Stack Engineer
+
+Your task is to redesign and improve my personal portfolio while preserving its unique identity.
+
+---
+
+# PROJECT CONTEXT
+
+This portfolio belongs to:
+
+Rudranil Kesh
+
+* BCA Student
+* Backend Developer
+* Full-Stack Developer
+* AI Enthusiast
+* Guitarist
+* Photographer
+* Technology Explorer
+
+The portfolio should NOT look like a generic SaaS website or a typical student portfolio.
+
+The goal is to create a memorable developer experience that feels like:
+
+* A futuristic operating system
+* A cyberpunk command center
+* A hacker terminal
+* A mission control dashboard
+* A Neo-Brutalist engineering interface
+
+The portfolio should feel like a software engineer's personal operating system.
+
+---
+
+# DESIGN DIRECTION
+
+Combine:
+
+### Primary Style
+
+* Neo-Brutalism
+* Cyberpunk
+* Terminal UI
+* Developer Dashboard
+
+### Secondary Style
+
+* Mission Control
+* Hacker Console
+* Engineering Workstation
+* Futuristic Operating System
+
+---
+
+# THINGS YOU MUST NOT CHANGE
+
+Do NOT remove:
+
+* Black background
+* Monospace typography
+* Operator profile concept
+* Terminal-inspired UI
+* Section numbering
+* Command center aesthetics
+* White bordered panels
+* Cyberpunk personality
+* Technical identity
+* Engineering-focused branding
+
+Keep:
+
+01 // ABOUT
+
+02 // PROJECTS
+
+03 // RESUME
+
+and similar structure.
+
+Do NOT convert the website into:
+
+* Glassmorphism
+* Apple-style minimalism
+* Generic SaaS landing page
+* Typical portfolio template
+
+The site must remain unique.
+
+---
+
+# COLOR SYSTEM
+
+Primary Background:
+
+#0A0A0A
+
+Primary Text:
+
+#F5F5F5
+
+Accent Yellow:
+
+#F4D03F
+
+Accent Blue:
+
+#4DA3FF
+
+Success Green:
+
+#00FF66
+
+Danger Red:
+
+#FF4D4D
+
+Use a limited color palette.
+
+Avoid unnecessary gradients.
+
+---
+
+# NEO-BRUTALIST IMPROVEMENTS
+
+Introduce:
+
+* Thick borders
+* Large typography
+* Strong visual hierarchy
+* Offset shadows
+* Layered cards
+* Bold buttons
+* Sharp corners
+* Brutalist hover effects
+* Grid-based layouts
+
+Maintain cyber-terminal aesthetics while introducing brutalist structure.
+
+---
+
+# MOTION DESIGN
+
+Use GSAP as the primary animation framework.
+
+Required libraries:
+
+GSAP
+
+GSAP ScrollTrigger
+
+GSAP ScrollToPlugin
+
+GSAP Flip
+
+GSAP TextPlugin
+
+GSAP SplitText
+
+GSAP Observer
+
+Lenis
+
+---
+
+# HERO SECTION
+
+Create a boot sequence.
+
+Example:
+
+INITIALIZING SYSTEM...
+
+LOADING MODULES...
+
+VERIFYING OPERATOR...
+
+ACCESS GRANTED...
+
+Then reveal the homepage.
+
+Add:
+
+* Typewriter effect
+* Blinking cursor
+* CRT flicker
+* Scanline overlay
+* Loading bars
+
+Use GSAP Timeline.
+
+---
+
+# SCROLLTRIGGER EXPERIENCE
+
+Every section should feel alive.
+
+Implement:
+
+### Section Reveal
+
+Fade + slide in.
+
+### Skill Reveal
+
+Staggered animation.
+
+### Timeline Reveal
+
+Progressive line growth.
+
+### Project Reveal
+
+Scale + rotate + fade.
+
+### Resume Reveal
+
+Terminal loading animation.
+
+### Statistics Counter
+
+Animated counters.
+
+Use ScrollTrigger throughout the website.
+
+---
+
+# SMOOTH SCROLLING
+
+Use:
+
+Lenis
+
+Create premium smooth scrolling.
+
+Integrate with GSAP ScrollTrigger.
+
+---
+
+# ADVANCED ANIMATIONS
+
+## Operator Scan
+
+Profile picture scan effect.
+
+Blue scanner line.
+
+Display:
+
+SCANNING OPERATOR...
+
+VERIFIED
+
+---
+
+## Custom Cursor
+
+Replace cursor with:
+
+█
+
+or
+
+*
+
+Cursor should react to hover states.
+
+---
+
+## Text Scramble
+
+When hovering important text:
+
+RUDRANIL KESH
+
+temporarily scrambles before resolving.
+
+Cyber effect.
+
+---
+
+## Terminal Navigation
+
+Menu click should trigger:
+
+> open about
+
+> open projects
+
+> open resume
+
+before navigation.
+
+Use GSAP ScrollToPlugin.
+
+---
+
+## Horizontal Scroll Section
+
+Projects section should be horizontally pinned.
+
+Vertical scrolling moves projects horizontally.
+
+Use ScrollTrigger.
+
+---
+
+## Matrix Data Stream
+
+Very subtle.
+
+3-5% opacity.
+
+Background only.
+
+No distracting full-screen effects.
+
+---
+
+# INFORMATION ARCHITECTURE
+
+Homepage
+
+About
+
+Projects
+
+Resume
+
+Command Center
+
+AI Lab
+
+Visual Archive
+
+Audio Station
+
+System Logs
+
+Contact
+
+---
+
+# ABOUT SECTION
+
+Keep operator profile.
+
+Improve credibility.
+
+Avoid unrealistic titles.
+
+Do NOT use:
+
+Expert
+
+Master
+
+Guru
+
+Replace with:
+
+Developer
+
+Engineer
+
+Builder
+
+Explorer
+
+Learner
+
+---
+
+# STATUS SECTION
+
+Replace:
+
+ONLINE_STOREFRONT
+
+With something more fitting:
+
+ACTIVE_DEVELOPMENT
+
+OPEN_TO_WORK
+
+SYSTEMS_ENGINEER_IN_TRAINING
+
+BUILDING_THE_FUTURE
+
+DEPLOYING_IDEAS
+
+BACKEND_OPERATOR
+
+---
+
+# PROJECT SECTION
+
+Replace placeholder projects.
+
+Add real projects.
+
+Each project should include:
+
+* Screenshot
+* Description
+* Architecture Diagram
+* Tech Stack
+* GitHub Link
+* Live Demo
+* Features
+* Challenges
+* Lessons Learned
+
+Include case study pages.
+
+---
+
+# COMMAND CENTER SECTION
+
+Live GitHub integration.
+
+Show:
+
+* Contributions
+* Commit activity
+* Repository count
+* Coding statistics
+
+---
+
+# LEETCODE INTEGRATION
+
+Show:
+
+* Problems Solved
+* Contest Rating
+* Global Rank
+* Recent Activity
+
+Use APIs.
+
+---
+
+# AI LAB SECTION
+
+Show:
+
+* AI Projects
+* Gemini Integrations
+* LLM Experiments
+* Agent Systems
+* RAG Systems
+
+---
+
+# VISUAL ARCHIVE
+
+Photography gallery.
+
+Features:
+
+* Masonry layout
+* Lightbox
+* Categories
+* Smooth transitions
+
+---
+
+# AUDIO STATION
+
+Guitar showcase.
+
+Features:
+
+* Audio player
+* Song covers
+* Practice logs
+* Favorite tracks
+
+---
+
+# SYSTEM LOGS
+
+Technical blog.
+
+Topics:
+
+* Backend Development
+* System Design
+* AI
+* DevOps
+* Learning Journey
+
+Use MDX.
+
+---
+
+# INTERACTIVE TERMINAL
+
+Create a real terminal.
+
+Commands:
+
+help
+
+about
+
+projects
+
+skills
+
+resume
+
+github
+
+linkedin
+
+leetcode
+
+contact
+
+clear
+
+sudo hire rudranil
+
+Terminal should navigate the site.
+
+---
+
+# WOW FACTOR FEATURES
+
+Add:
+
+* Interactive Terminal
+* GitHub Heatmap
+* LeetCode Dashboard
+* Visitor Counter
+* Live Clock
+* System Diagnostics
+* AI Assistant
+* Easter Eggs
+* Three.js Visuals
+
+---
+
+# OPTIONAL THREE.JS FEATURES
+
+Use sparingly.
+
+Ideas:
+
+* Rotating globe
+* Floating geometric objects
+* Interactive network graph
+* Neural network visualization
+
+Avoid overloading performance.
+
+---
+
+# ACCESSIBILITY
+
+Support:
+
+* Keyboard navigation
+* Focus states
+* Reduced motion mode
+* WCAG AA compliance
+* Screen readers
+
+---
+
+# PERFORMANCE GOALS
+
+Target:
+
+Lighthouse Score 95+
+
+Metrics:
+
+LCP < 2.5s
+
+CLS < 0.1
+
+INP < 200ms
+
+Optimize:
+
+* Images
+* Fonts
+* Animations
+* Bundle size
+
+---
+
+# RECOMMENDED TECH STACK
+
+## Frontend
+
+Next.js 15
+
+React 19
+
+TypeScript
+
+---
+
+## Styling
+
+Tailwind CSS
+
+Shadcn UI
+
+clsx
+
+tailwind-merge
+
+---
+
+## Animations
+
+GSAP
+
+ScrollTrigger
+
+ScrollToPlugin
+
+Flip
+
+SplitText
+
+TextPlugin
+
+Observer
+
+---
+
+## Smooth Scroll
+
+Lenis
+
+---
+
+## 3D
+
+Three.js
+
+React Three Fiber
+
+Drei
+
+---
+
+## State Management
+
+Zustand
+
+---
+
+## Backend
+
+Node.js
+
+Express.js
+
+---
+
+## Database
+
+PostgreSQL
+
+Prisma ORM
+
+---
+
+## Authentication
+
+Clerk
+
+or
+
+Auth.js
+
+---
+
+## AI
+
+Gemini API
+
+OpenAI API
+
+LangChain
+
+---
+
+## Content
+
+MDX
+
+Contentlayer
+
+---
+
+## Deployment
+
+Vercel
+
+Docker
+
+GitHub Actions
+
+---
+
+## Analytics
+
+Vercel Analytics
+
+Plausible
+
+---
+
+# RECRUITER REVIEW
+
+Review the portfolio from the perspective of:
+
+* Recruiters
+* Senior Engineers
+* Startup Founders
+* Hiring Managers
+
+Identify:
+
+* Weaknesses
+* Unrealistic claims
+* Missing information
+* Improvements
+
+Provide actionable recommendations.
+
+---
+
+# FINAL OUTPUT
+
+Provide:
+
+1. What should stay unchanged
+2. What should be redesigned
+3. What should be removed
+4. What should be added
+5. Neo-Brutalist improvements
+6. GSAP animation roadmap
+7. ScrollTrigger implementation plan
+8. Content improvements
+9. Recruiter feedback
+10. Accessibility recommendations
+11. Performance recommendations
+12. Complete folder structure
+13. Component architecture
+14. Database schema (if needed)
+15. Deployment architecture
+16. Mobile optimization strategy
+17. Desktop optimization strategy
+18. Top 1% student developer portfolio roadmap
+19. Final portfolio score
+20. Complete production-ready redesign plan
