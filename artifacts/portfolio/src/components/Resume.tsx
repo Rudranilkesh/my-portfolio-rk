@@ -84,27 +84,23 @@ function EduCard({
       whileInView={{ opacity: 1, x: 0, rotateY: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{ duration: 0.7, delay: index * 0.15, type: "spring", stiffness: 80 }}
-      className={`relative flex items-center justify-between md:justify-normal group py-6 ${
-        index % 2 === 0 ? "md:flex-row-reverse" : ""
-      }`}
+      className="relative py-6"
       style={{ perspective: 800 }}
     >
+      {/* connector dot — absolutely centered on the timeline line */}
       <div
-        className="flex items-center justify-center w-10 h-10 border-2 border-border bg-card shrink-0 md:order-1 z-10 relative"
-        style={{
-          marginLeft: "calc(50% - 20px)",
-          boxShadow: `2px 2px 0 ${item.color}`,
-        }}
+        className="hidden md:flex items-center justify-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 border-2 border-border bg-card z-10"
+        style={{ boxShadow: `2px 2px 0 ${item.color}` }}
       >
         <motion.span
-          className="w-3 h-3"
+          className="w-2.5 h-2.5"
           animate={{ scale: [1, 1.4, 1], opacity: [1, 0.5, 1] }}
           transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: index * 0.4 }}
           style={{ background: item.color, display: "block" }}
         />
       </div>
 
-      {/* inner: continuous wave float */}
+      {/* inner: continuous wave float, positioned to alternating side */}
       <motion.div
         ref={cardRef}
         animate={{ y: [0, -12, 0, -6, 0] }}
@@ -114,7 +110,9 @@ function EduCard({
           ease: "easeInOut",
           delay: index * 0.6,
         }}
-        className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] relative cursor-default"
+        className={`w-full md:w-[calc(50%-2.5rem)] relative cursor-default ${
+          fromLeft ? "md:ml-auto" : "md:mr-auto"
+        }`}
         style={{ transformStyle: "preserve-3d" }}
       >
         <div

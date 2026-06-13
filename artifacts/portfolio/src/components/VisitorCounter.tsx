@@ -55,7 +55,7 @@ export default function VisitorCounter() {
       const r = el.getBoundingClientRect();
       const dx = (e.clientX - r.left - r.width  / 2) / (r.width  / 2);
       const dy = (e.clientY - r.top  - r.height / 2) / (r.height / 2);
-      gsap.to(el, { rotationY: dx * 20, rotationX: -dy * 14, duration: 0.3, ease: "power2.out", transformPerspective: 600 });
+      gsap.to(el, { rotationY: dx * 7, rotationX: -dy * 5, duration: 0.35, ease: "power2.out", transformPerspective: 600 });
     };
     const onLeave = () => gsap.to(el, { rotationY: 0, rotationX: 0, duration: 0.7, ease: "elastic.out(1,0.5)" });
     el.addEventListener("mousemove", onMove);
