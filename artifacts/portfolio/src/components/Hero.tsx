@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import photoPath from "@assets/image_1781379530485.png";
 import HeroCanvas from "./HeroCanvas";
+import VisitorCounter from "./VisitorCounter";
 import gsap from "gsap";
 
 /* ── Floating data chip ───────────────────────────────────────── */
@@ -254,6 +255,11 @@ export default function Hero() {
               </div>
             ))}
           </motion.div>
+
+          {/* visitor counter */}
+          <div className="inline-block mt-2">
+            <VisitorCounter />
+          </div>
 
           {/* CTAs */}
           <motion.div

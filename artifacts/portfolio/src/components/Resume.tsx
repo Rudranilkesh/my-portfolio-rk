@@ -89,7 +89,6 @@ function EduCard({
       }`}
       style={{ perspective: 800 }}
     >
-      /* connector dot */
       <div
         className="flex items-center justify-center w-10 h-10 border-2 border-border bg-card shrink-0 md:order-1 z-10 relative"
         style={{
