@@ -1,117 +1,385 @@
-import React from "react";
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
+import gsap from "gsap";
+import ScrollTrigger from "gsap/ScrollTrigger";
 
-export default function Resume() {
-  const education = [
-    {
-      degree: "BCA",
-      institution: "Dr. B.C. Roy Academy",
-      period: "Aug 2024–Aug 2028",
-      score: "CGPA: 7.85"
-    },
-    {
-      degree: "XII Commerce",
-      institution: "Durgapur Projects Boys High School",
-      period: "2022–2024",
-      score: "89%"
-    },
-    {
-      degree: "X",
-      institution: "Suren Chandra Modern School",
-      period: "2009–2022",
-      score: "79.71%"
-    }
-  ];
+gsap.registerPlugin(ScrollTrigger);
 
-  const certifications = [
-    "Python Programming — GeeksforGeeks",
-    "Full-Stack Development — Udemy"
-  ];
+const education = [
+  {
+    degree: "BCA",
+    institution: "Dr. B.C. Roy Academy of Professional Courses",
+    period: "Aug 2024–Aug 2028",
+    score: "CGPA: 7.85",
+    color: "#F4D03F",
+  },
+  {
+    degree: "XII Commerce",
+    institution: "Durgapur Projects Boys High School",
+    period: "2022–2024",
+    score: "89%",
+    color: "#4DA3FF",
+  },
+  {
+    degree: "X",
+    institution: "Suren Chandra Modern School",
+    period: "2009–2022",
+    score: "79.71%",
+    color: "#00FF66",
+  },
+];
+
+const certifications = [
+  { label: "Python Programming", issuer: "GeeksforGeeks", color: "#F4D03F" },
+  { label: "Full-Stack Development", issuer: "Udemy", color: "#4DA3FF" },
+];
+
+/* individual card with wave + 3-D tilt */
+function EduCard({
+  item,
+  index,
+  fromLeft,
+}: {
+  item: (typeof education)[0];
+  index: number;
+  fromLeft: boolean;
+}) {
+  const cardRef = useRef<HTMLDivElement>(null);
+
+  /* 3-D tilt on hover */
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+    const onMove = (e: MouseEvent) => {
+      const r = el.getBoundingClientRect();
+      const dx = (e.clientX - r.left - r.width / 2) / (r.width / 2);
+      const dy = (e.clientY - r.top - r.height / 2) / (r.height / 2);
+      gsap.to(el, {
+        rotationY: dx * 14,
+        rotationX: -dy * 10,
+        duration: 0.25,
+        ease: "power2.out",
+        transformPerspective: 700,
+      });
+    };
+    const onLeave = () =>
+      gsap.to(el, {
+        rotationY: 0,
+        rotationX: 0,
+        duration: 0.7,
+        ease: "elastic.out(1,0.5)",
+      });
+    el.addEventListener("mousemove", onMove);
+    el.addEventListener("mouseleave", onLeave);
+    return () => {
+      el.removeEventListener("mousemove", onMove);
+      el.removeEventListener("mouseleave", onLeave);
+    };
+  }, []);
 
   return (
-    <section id="resume" className="py-24 border-b-2 border-border bg-background">
+    /* outer: scroll entrance */
+    <motion.div
+      initial={{ opacity: 0, x: fromLeft ? -80 : 80, rotateY: fromLeft ? -20 : 20 }}
+      whileInView={{ opacity: 1, x: 0, rotateY: 0 }}
+      viewport={{ once: true, margin: "-60px" }}
+      transition={{ duration: 0.7, delay: index * 0.15, type: "spring", stiffness: 80 }}
+      className={`relative flex items-center justify-between md:justify-normal group py-6 ${
+        index % 2 === 0 ? "md:flex-row-reverse" : ""
+      }`}
+      style={{ perspective: 800 }}
+    >
+      /* connector dot */
+      <div
+        className="flex items-center justify-center w-10 h-10 border-2 border-border bg-card shrink-0 md:order-1 z-10 relative"
+        style={{
+          marginLeft: "calc(50% - 20px)",
+          boxShadow: `2px 2px 0 ${item.color}`,
+        }}
+      >
+        <motion.span
+          className="w-3 h-3"
+          animate={{ scale: [1, 1.4, 1], opacity: [1, 0.5, 1] }}
+          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut", delay: index * 0.4 }}
+          style={{ background: item.color, display: "block" }}
+        />
+      </div>
+
+      {/* inner: continuous wave float */}
+      <motion.div
+        ref={cardRef}
+        animate={{ y: [0, -12, 0, -6, 0] }}
+        transition={{
+          duration: 4 + index * 0.8,
+          repeat: Infinity,
+          ease: "easeInOut",
+          delay: index * 0.6,
+        }}
+        className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] relative cursor-default"
+        style={{ transformStyle: "preserve-3d" }}
+      >
+        <div
+          className="border-2 border-border bg-card p-6 relative overflow-hidden"
+          style={{ boxShadow: `4px 4px 0 ${item.color}` }}
+        >
+          {/* top accent */}
+          <div className="absolute top-0 inset-x-0 h-0.5" style={{ background: item.color }} />
+
+          {/* scan sweep */}
+          <motion.div
+            className="absolute inset-x-0 h-8 pointer-events-none"
+            animate={{ top: ["-20%", "120%"] }}
+            transition={{
+              duration: 3,
+              repeat: Infinity,
+              ease: "linear",
+              repeatDelay: 2 + index,
+            }}
+            style={{
+              background: `linear-gradient(180deg,transparent,${item.color}22,transparent)`,
+            }}
+          />
+
+          {/* corner bracket */}
+          <div
+            className="absolute top-0 right-0 w-5 h-5 pointer-events-none"
+            style={{
+              borderTop: `2px solid ${item.color}`,
+              borderRight: `2px solid ${item.color}`,
+            }}
+          />
+          <div
+            className="absolute bottom-0 left-0 w-5 h-5 pointer-events-none"
+            style={{
+              borderBottom: `2px solid ${item.color}`,
+              borderLeft: `2px solid ${item.color}`,
+            }}
+          />
+
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
+            <h4 className="font-bold text-xl font-sans">{item.degree}</h4>
+            <span
+              className="font-mono text-xs px-2 py-1 border w-fit"
+              style={{
+                color: item.color,
+                borderColor: `${item.color}60`,
+                background: `${item.color}12`,
+              }}
+            >
+              {item.period}
+            </span>
+          </div>
+          <div className="text-muted-foreground text-sm font-mono mb-4">
+            {item.institution}
+          </div>
+          <div
+            className="font-mono text-sm pt-3 border-t"
+            style={{ borderColor: "hsl(var(--border)/0.3)" }}
+          >
+            &gt; SCORE:{" "}
+            <span style={{ color: item.color }} className="font-bold">
+              {item.score}
+            </span>
+          </div>
+
+          {/* node id */}
+          <div
+            className="absolute bottom-2 right-3 font-mono text-[9px]"
+            style={{ color: item.color, opacity: 0.5 }}
+          >
+            NODE_{String(index + 1).padStart(2, "0")}
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}
+
+export default function Resume() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  /* GSAP: draw timeline line + cert cards slide in */
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const line = sectionRef.current?.querySelector<HTMLElement>(".timeline-line");
+      if (line) {
+        gsap.fromTo(
+          line,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            duration: 1.4,
+            ease: "power2.inOut",
+            transformOrigin: "top center",
+            scrollTrigger: {
+              trigger: line,
+              start: "top 75%",
+              end: "bottom 25%",
+              scrub: 0.8,
+            },
+          }
+        );
+      }
+
+      gsap.fromTo(
+        ".cert-card",
+        { x: 60, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          stagger: 0.15,
+          duration: 0.6,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: ".cert-list",
+            start: "top 85%",
+            toggleActions: "play none none none",
+          },
+        }
+      );
+    }, sectionRef);
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section ref={sectionRef} id="resume" className="py-24 border-b-2 border-border bg-background">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div 
+
+        {/* heading */}
+        <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-100px" }}
           className="mb-12 flex justify-between items-end"
         >
-          <h2 className="section-heading font-mono text-2xl md:text-3xl font-bold text-foreground" data-text="[04 // RESUME]">
-            [04 // RESUME]
-          </h2>
-          <a href="#" className="hidden md:inline-block cyber-button px-6 py-3 text-sm font-bold bg-primary text-primary-foreground border-primary">
+          <div>
+            <h2
+              className="section-heading font-mono text-2xl md:text-3xl font-bold text-foreground"
+              data-text="[04 // RESUME]"
+            >
+              [04 // RESUME]
+            </h2>
+            <p className="font-mono text-xs text-muted-foreground mt-2">
+              // cards float in wave · hover for 3D tilt
+            </p>
+          </div>
+          <a
+            href="#"
+            className="hidden md:inline-block cyber-button px-6 py-3 text-sm font-bold bg-primary text-primary-foreground border-primary"
+          >
             [DOWNLOAD CV]
           </a>
         </motion.div>
 
         <div className="grid lg:grid-cols-12 gap-12">
+
+          {/* ── education timeline ── */}
           <div className="lg:col-span-8">
             <h3 className="font-mono text-secondary mb-8 text-lg">
               &gt; EDUCATION_TIMELINE
             </h3>
-            
-            <div className="space-y-0 relative before:hidden">
-              <div className="timeline-line-anim absolute top-0 bottom-0 ml-5 -translate-x-px md:mx-auto md:left-1/2 md:translate-x-[-50%] w-0.5 bg-gradient-to-b from-transparent via-border to-transparent scale-y-0 origin-top"></div>
+
+            <div className="relative">
+              {/* vertical line */}
+              <div
+                className="timeline-line hidden md:block absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-0.5"
+                style={{
+                  background:
+                    "linear-gradient(to bottom,transparent,hsl(var(--border)) 20%,hsl(var(--border)) 80%,transparent)",
+                  transformOrigin: "top center",
+                }}
+              />
+
               {education.map((item, index) => (
-                <motion.div 
+                <EduCard
                   key={index}
-                  initial={{ opacity: 0, x: -20 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.2 }}
-                  className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active py-6"
-                >
-                  <div className="flex items-center justify-center w-10 h-10 rounded-none border-2 border-border bg-card shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 shadow-[2px_2px_0px_0px_hsl(var(--primary))] z-10 group-hover:bg-primary transition-colors duration-300">
-                    <span className="w-3 h-3 bg-secondary rounded-none group-hover:bg-primary-foreground"></span>
-                  </div>
-                  
-                  <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] cyber-panel p-6 group-hover:-translate-y-1 transition-transform duration-300">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between mb-2 gap-2">
-                      <h4 className="font-bold text-lg font-sans">{item.degree}</h4>
-                      <span className="font-mono text-xs text-primary bg-primary/10 px-2 py-1 border border-primary/30 w-fit">{item.period}</span>
-                    </div>
-                    <div className="text-muted-foreground mb-4 text-sm font-mono">{item.institution}</div>
-                    <div className="text-foreground font-mono text-sm border-t border-border/30 pt-4 mt-2">
-                      &gt; SCORE: <span className="text-[#00FF66]">{item.score}</span>
-                    </div>
-                  </div>
-                </motion.div>
+                  item={item}
+                  index={index}
+                  fromLeft={index % 2 === 0}
+                />
               ))}
             </div>
           </div>
 
-          <div className="lg:col-span-4 space-y-12">
+          {/* ── certifications ── */}
+          <div className="lg:col-span-4 space-y-10">
             <div>
               <h3 className="font-mono text-secondary mb-8 text-lg">
                 &gt; CERTIFICATIONS
               </h3>
-              <div className="space-y-4">
+              <div className="cert-list space-y-4">
                 {certifications.map((cert, index) => (
-                  <motion.div 
+                  <div
                     key={index}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    className="cyber-panel p-4 flex items-start gap-4"
+                    className="cert-card border-2 border-border bg-card p-5 relative overflow-hidden group cursor-default"
+                    style={{ boxShadow: `4px 4px 0 ${cert.color}` }}
                   >
-                    <div className="w-6 h-6 border border-primary flex items-center justify-center shrink-0 mt-0.5 bg-primary/10 text-primary">
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter">
-                        <polyline points="20 6 9 17 4 12"></polyline>
-                      </svg>
+                    {/* wave float */}
+                    <motion.div
+                      className="absolute inset-0 pointer-events-none"
+                      animate={{ opacity: [0, 0.06, 0] }}
+                      transition={{
+                        duration: 3,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                        delay: index * 1,
+                      }}
+                      style={{ background: cert.color }}
+                    />
+
+                    <div className="flex items-start gap-4">
+                      <div
+                        className="w-7 h-7 border flex items-center justify-center shrink-0"
+                        style={{
+                          borderColor: cert.color,
+                          background: `${cert.color}15`,
+                          color: cert.color,
+                        }}
+                      >
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="square">
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                      </div>
+                      <div>
+                        <div className="font-mono text-sm font-bold text-foreground">
+                          {cert.label}
+                        </div>
+                        <div
+                          className="font-mono text-xs mt-1"
+                          style={{ color: cert.color }}
+                        >
+                          — {cert.issuer}
+                        </div>
+                      </div>
                     </div>
-                    <div className="font-mono text-sm leading-relaxed text-foreground">
-                      {cert}
-                    </div>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
             </div>
 
-            <a href="#" className="md:hidden block w-full cyber-button px-6 py-4 text-center text-sm font-bold bg-primary text-primary-foreground border-primary">
+            {/* mobile download */}
+            <a
+              href="#"
+              className="md:hidden block w-full cyber-button px-6 py-4 text-center text-sm font-bold bg-primary text-primary-foreground border-primary"
+            >
               [DOWNLOAD CV]
             </a>
+
+            {/* active status */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="border border-border/40 bg-card/50 p-5 font-mono text-xs space-y-2"
+            >
+              <p className="text-[#00FF66]">● CURRENTLY ENROLLED</p>
+              <p className="text-muted-foreground">
+                Pursuing BCA at Dr. B.C. Roy Academy
+              </p>
+              <p className="text-muted-foreground">
+                Expected graduation: <span className="text-primary">Aug 2028</span>
+              </p>
+            </motion.div>
           </div>
         </div>
       </div>
