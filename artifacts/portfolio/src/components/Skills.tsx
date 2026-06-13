@@ -30,7 +30,7 @@ export default function Skills() {
           viewport={{ once: true, margin: "-100px" }}
           className="mb-12"
         >
-          <h2 className="font-mono text-2xl md:text-3xl font-bold text-foreground">
+          <h2 className="section-heading font-mono text-2xl md:text-3xl font-bold text-foreground" data-text="[03 // SKILLS MATRIX]">
             [03 // SKILLS MATRIX]
           </h2>
         </motion.div>
@@ -56,7 +56,7 @@ export default function Skills() {
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true }}
                     transition={{ delay: 0.1 + (i * 0.05) }}
-                    className="px-3 py-1.5 font-mono text-xs font-bold uppercase bg-primary/10 text-primary border border-primary/50 hover:bg-primary hover:text-primary-foreground transition-colors cursor-default"
+                    className="skill-badge-anim px-3 py-1.5 font-mono text-xs font-bold uppercase bg-primary/10 text-primary border border-primary/50 hover:bg-primary hover:text-primary-foreground transition-colors cursor-default"
                   >
                     {skill}
                   </motion.div>

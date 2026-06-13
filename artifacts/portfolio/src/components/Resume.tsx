@@ -37,7 +37,7 @@ export default function Resume() {
           viewport={{ once: true, margin: "-100px" }}
           className="mb-12 flex justify-between items-end"
         >
-          <h2 className="font-mono text-2xl md:text-3xl font-bold text-foreground">
+          <h2 className="section-heading font-mono text-2xl md:text-3xl font-bold text-foreground" data-text="[04 // RESUME]">
             [04 // RESUME]
           </h2>
           <a href="#" className="hidden md:inline-block cyber-button px-6 py-3 text-sm font-bold bg-primary text-primary-foreground border-primary">
@@ -51,7 +51,8 @@ export default function Resume() {
               &gt; EDUCATION_TIMELINE
             </h3>
             
-            <div className="space-y-0 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-border before:to-transparent">
+            <div className="space-y-0 relative before:hidden">
+              <div className="timeline-line-anim absolute top-0 bottom-0 ml-5 -translate-x-px md:mx-auto md:left-1/2 md:translate-x-[-50%] w-0.5 bg-gradient-to-b from-transparent via-border to-transparent scale-y-0 origin-top"></div>
               {education.map((item, index) => (
                 <motion.div 
                   key={index}

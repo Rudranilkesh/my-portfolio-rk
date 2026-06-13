@@ -19,7 +19,7 @@ export default function Contact() {
           viewport={{ once: true, margin: "-100px" }}
           className="mb-12"
         >
-          <h2 className="font-mono text-2xl md:text-3xl font-bold text-foreground">
+          <h2 className="section-heading font-mono text-2xl md:text-3xl font-bold text-foreground" data-text="[05 // EXTERNAL CONSOLE]">
             [05 // EXTERNAL CONSOLE]
           </h2>
         </motion.div>

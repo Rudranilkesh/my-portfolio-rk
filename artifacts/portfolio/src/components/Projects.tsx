@@ -77,7 +77,7 @@ export default function Projects() {
           viewport={{ once: true, margin: "-100px" }}
           className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6"
         >
-          <h2 className="font-mono text-2xl md:text-3xl font-bold text-foreground">
+          <h2 className="section-heading font-mono text-2xl md:text-3xl font-bold text-foreground" data-text="[02 // PROJECTS]">
             [02 // PROJECTS]
           </h2>
           
@@ -108,7 +108,7 @@ export default function Projects() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.9 }}
                 transition={{ duration: 0.3, delay: i * 0.05 }}
-                className="cyber-card p-6 flex flex-col h-full"
+                className="project-card-anim cyber-card p-6 flex flex-col h-full"
               >
                 <div className="flex justify-between items-start mb-4">
                   <h3 className="text-xl font-bold font-sans leading-tight pr-4">{project.title}</h3>

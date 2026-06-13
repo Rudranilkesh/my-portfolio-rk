@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import photoPath from "@assets/image_1781379530485.png";
+import HeroCanvas from "./HeroCanvas";
 
 export default function Hero() {
   const handleScrollTo = (targetId: string) => {
@@ -15,6 +16,7 @@ export default function Hero() {
 
   return (
     <section id="hero" className="relative min-h-[calc(100vh-4rem)] flex flex-col justify-center overflow-hidden border-b-2 border-border pt-12 lg:pt-0">
+      <HeroCanvas />
       <div className="absolute inset-0 scanline opacity-3 pointer-events-none z-20"></div>
       
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full z-10 relative grid lg:grid-cols-12 gap-12 items-center">

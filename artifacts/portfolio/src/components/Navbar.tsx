@@ -1,7 +1,10 @@
 import React from "react";
 import { motion } from "framer-motion";
+import { useTheme } from "@/contexts/ThemeContext";
 
 export default function Navbar() {
+  const { theme, toggle } = useTheme();
+  
   const navLinks = [
     { label: "[01 // ABOUT]", href: "#about" },
     { label: "[02 // PROJECTS]", href: "#projects" },
@@ -45,6 +48,12 @@ export default function Navbar() {
               <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full"></span>
             </a>
           ))}
+          <button 
+            onClick={toggle}
+            className="font-mono text-sm font-bold border-2 border-border px-3 py-1 hover:text-primary hover:border-primary transition-colors uppercase ml-4"
+          >
+            [ {theme === "dark" ? "LIGHT" : "DARK"} ]
+          </button>
         </div>
       </div>
     </nav>

@@ -12,7 +12,7 @@ export default function About() {
           viewport={{ once: true, margin: "-100px" }}
           className="mb-12"
         >
-          <h2 className="font-mono text-2xl md:text-3xl font-bold text-foreground">
+          <h2 className="section-heading font-mono text-2xl md:text-3xl font-bold text-foreground" data-text="[01 // ABOUT]">
             [01 // ABOUT]
           </h2>
         </motion.div>
@@ -74,19 +74,19 @@ export default function About() {
             </p>
             
             <div className="pt-8 mt-8 border-t border-border/30 grid grid-cols-2 md:grid-cols-4 gap-4 font-mono text-center">
-              <div className="p-4 border border-border/30 bg-card hover:border-primary transition-colors">
+              <div className="stat-box-anim p-4 border border-border/30 bg-card hover:border-primary transition-colors">
                 <div className="text-3xl font-bold text-primary mb-2">05+</div>
                 <div className="text-xs text-muted-foreground">MAJOR PROJECTS</div>
               </div>
-              <div className="p-4 border border-border/30 bg-card hover:border-primary transition-colors">
+              <div className="stat-box-anim p-4 border border-border/30 bg-card hover:border-primary transition-colors">
                 <div className="text-3xl font-bold text-primary mb-2">2k+</div>
                 <div className="text-xs text-muted-foreground">HOURS CODING</div>
               </div>
-              <div className="p-4 border border-border/30 bg-card hover:border-primary transition-colors">
+              <div className="stat-box-anim p-4 border border-border/30 bg-card hover:border-primary transition-colors">
                 <div className="text-3xl font-bold text-primary mb-2">01</div>
                 <div className="text-xs text-muted-foreground">MISSION</div>
               </div>
-              <div className="p-4 border border-border/30 bg-card hover:border-primary transition-colors">
+              <div className="stat-box-anim p-4 border border-border/30 bg-card hover:border-primary transition-colors">
                 <div className="text-3xl font-bold text-primary mb-2">∞</div>
                 <div className="text-xs text-muted-foreground">CURIOSITY</div>
               </div>
