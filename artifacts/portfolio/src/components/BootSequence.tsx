@@ -1,63 +1,87 @@
-import React, { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
 
 const bootLines = [
   "> INITIALIZING RUDRANIL_OS v2.0...",
   "> LOADING MODULES: [████████████] 100%",
   "> VERIFYING OPERATOR...",
   "> IDENTITY: RUDRANIL KESH // CONFIRMED",
-  "> ACCESS GRANTED. WELCOME, OPERATOR."
+  "> ACCESS GRANTED. WELCOME, OPERATOR.",
 ];
 
 export default function BootSequence({ onComplete }: { onComplete: () => void }) {
-  const [linesShown, setLinesShown] = useState<number>(0);
-  const [isComplete, setIsComplete] = useState(false);
+  const [linesShown, setLinesShown] = useState(0);
+  const [hiding, setHiding] = useState(false);
+  const [gone, setGone] = useState(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
   useEffect(() => {
-    let timeoutId: NodeJS.Timeout;
-    
     if (linesShown < bootLines.length) {
-      timeoutId = setTimeout(() => {
-        setLinesShown(prev => prev + 1);
-      }, linesShown === 0 ? 500 : 200); // initial delay, then 200ms stagger
-    } else {
-      timeoutId = setTimeout(() => {
-        setIsComplete(true);
-        setTimeout(onComplete, 800); // time for the exit animation
-      }, 800);
+      const delay = linesShown === 0 ? 300 : 280;
+      const id = setTimeout(() => setLinesShown((n) => n + 1), delay);
+      return () => clearTimeout(id);
     }
-    
-    return () => clearTimeout(timeoutId);
-  }, [linesShown, onComplete]);
+    // all lines shown — wait then dismiss
+    const id = setTimeout(() => {
+      setHiding(true);
+      setTimeout(() => {
+        setGone(true);
+        onCompleteRef.current();
+      }, 700);
+    }, 600);
+    return () => clearTimeout(id);
+  }, [linesShown]);
+
+  if (gone) return null;
 
   return (
-    <AnimatePresence>
-      {!isComplete && (
-        <motion.div 
-          className="fixed inset-0 z-50 bg-[#0A0A0A] flex flex-col items-start justify-start p-8 font-mono text-primary sm:p-12 md:p-24"
-          exit={{ y: "-100%", opacity: 0, transition: { duration: 0.8, ease: [0.76, 0, 0.24, 1] } }}
-        >
-          <div className="flex flex-col gap-2 text-sm sm:text-base md:text-xl">
-            {bootLines.slice(0, linesShown).map((line, index) => (
-              <motion.div 
-                key={index}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.1 }}
-              >
-                {line}
-              </motion.div>
-            ))}
-            {linesShown < bootLines.length && (
-              <motion.div 
-                animate={{ opacity: [1, 0, 1] }} 
-                transition={{ repeat: Infinity, duration: 0.8 }}
-                className="w-3 h-5 bg-primary mt-1"
-              />
-            )}
+    <div
+      style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 9999,
+        background: "#0A0A0A",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-start",
+        justifyContent: "flex-start",
+        padding: "clamp(32px, 8vw, 96px)",
+        transition: "opacity 0.6s ease, transform 0.7s cubic-bezier(0.76,0,0.24,1)",
+        opacity: hiding ? 0 : 1,
+        transform: hiding ? "translateY(-40px)" : "translateY(0)",
+      }}
+    >
+      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+        {bootLines.slice(0, linesShown).map((line, i) => (
+          <div
+            key={i}
+            style={{
+              fontFamily: "'JetBrains Mono', monospace",
+              fontSize: "clamp(14px, 2vw, 20px)",
+              color: "#F4D03F",
+              opacity: 1,
+              animation: "bootFadeIn 0.15s ease forwards",
+            }}
+          >
+            {line}
           </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        ))}
+        {linesShown < bootLines.length && (
+          <span
+            style={{
+              display: "inline-block",
+              width: 12,
+              height: 20,
+              background: "#F4D03F",
+              animation: "blink 0.8s step-end infinite",
+            }}
+          />
+        )}
+      </div>
+      <style>{`
+        @keyframes bootFadeIn { from { opacity:0; transform:translateX(-6px); } to { opacity:1; transform:none; } }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+      `}</style>
+    </div>
   );
 }
