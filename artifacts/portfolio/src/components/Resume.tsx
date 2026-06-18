@@ -30,8 +30,18 @@ const education = [
 ];
 
 const certifications = [
-  { label: "Python Programming", issuer: "GeeksforGeeks", color: "#F4D03F" },
-  { label: "Full-Stack Development", issuer: "Udemy", color: "#4DA3FF" },
+  {
+    label: "Python Programming",
+    issuer: "GeeksforGeeks",
+    color: "#F4D03F",
+    url: "https://www.geeksforgeeks.org/certificate/318de0dbbbe4a65a9138c99a2107238d",
+  },
+  {
+    label: "Full-Stack Development",
+    issuer: "Udemy",
+    color: "#4DA3FF",
+    url: "https://www.udemy.com/certificate/UC-0e0496f4-974b-4a43-9d33-f7fcedcc14b7/",
+  },
 ];
 
 /* individual card with wave + 3-D tilt */
@@ -261,8 +271,10 @@ export default function Resume() {
             </p>
           </div>
           <a
-            href="#"
-            className="hidden md:inline-block cyber-button px-6 py-3 text-sm font-bold bg-primary text-primary-foreground border-primary"
+            href="/Rudranil_resume.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden md:inline-block cyber-button px-6 py-3 text-sm font-bold bg-primary text-primary-foreground border-primary text-center"
           >
             [DOWNLOAD CV]
           </a>
@@ -306,9 +318,12 @@ export default function Resume() {
               </h3>
               <div className="cert-list space-y-4">
                 {certifications.map((cert, index) => (
-                  <div
+                  <a
                     key={index}
-                    className="cert-card border-2 border-border bg-card p-5 relative overflow-hidden group cursor-default"
+                    href={cert.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="cert-card block border-2 border-border bg-card p-5 relative overflow-hidden group cursor-pointer hover:border-primary transition-colors duration-200"
                     style={{ boxShadow: `4px 4px 0 ${cert.color}` }}
                   >
                     {/* wave float */}
@@ -349,14 +364,16 @@ export default function Resume() {
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </a>
                 ))}
               </div>
             </div>
 
             {/* mobile download */}
             <a
-              href="#"
+              href="/Rudranil_resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
               className="md:hidden block w-full cyber-button px-6 py-4 text-center text-sm font-bold bg-primary text-primary-foreground border-primary"
             >
               [DOWNLOAD CV]

@@ -268,9 +268,14 @@ export default function Hero() {
             transition={{ delay: 0.7 }}
             className="flex flex-wrap gap-4 mt-2"
           >
-            <button onClick={() => handleScrollTo("#resume")} className="cyber-button px-6 py-3 text-sm font-bold bg-primary text-primary-foreground border-primary">
+            <a
+              href="/Rudranil_resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="cyber-button px-6 py-3 text-sm font-bold bg-primary text-primary-foreground border-primary text-center"
+            >
               [DOWNLOAD CV]
-            </button>
+            </a>
             <button onClick={() => handleScrollTo("#projects")} className="cyber-button px-6 py-3 text-sm font-bold">
               [VIEW PROJECTS]
             </button>
