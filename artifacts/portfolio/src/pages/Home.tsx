@@ -1,5 +1,6 @@
 import { useState } from "react";
 import BootSequence from "@/components/BootSequence";
+import LetterGlitch from "@/components/LetterGlitch";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
@@ -24,6 +25,18 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-background text-foreground relative">
       <CustomCursor />
+      
+      {/* ── Permanent Background LetterGlitch ── */}
+      <div className="fixed inset-0 -z-10 opacity-[0.07] pointer-events-none">
+        <LetterGlitch
+          glitchSpeed={60}
+          centerVignette={true}
+          outerVignette={true}
+          smooth={true}
+          glitchColors={["#00FF66", "#00F0FF", "#FFB800", "#3b82f6"]}
+        />
+      </div>
+
       <div className="scroll-progress-bar fixed top-0 left-0 h-[2px] w-full bg-primary z-[9998] origin-left scale-x-0" />
       
       {!skipBoot && <BootSequence onComplete={() => setBooting(false)} />}

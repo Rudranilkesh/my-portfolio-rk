@@ -1,69 +1,13 @@
 import React from "react";
 import { useTheme } from "@/contexts/ThemeContext";
-import { Canvas, useFrame } from "@react-three/fiber";
-import * as THREE from "three";
 import gsap from "gsap";
 
-function checkWebGL(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return !!(
-      window.WebGLRenderingContext &&
-      (canvas.getContext("webgl") || canvas.getContext("experimental-webgl"))
-    );
-  } catch {
-    return false;
-  }
-}
 
-function MeshCore({ color }: { color: string }) {
-  const meshRef = React.useRef<THREE.Mesh>(null);
-
-  useFrame((state, delta) => {
-    if (meshRef.current) {
-      meshRef.current.rotation.x += delta * 1.2;
-      meshRef.current.rotation.y += delta * 0.9;
-    }
-  });
-
-  return (
-    <mesh ref={meshRef}>
-      <octahedronGeometry args={[0.6, 0]} />
-      <meshStandardMaterial 
-        color={color} 
-        wireframe 
-        emissive={color}
-        emissiveIntensity={0.8}
-      />
-    </mesh>
-  );
-}
-
-function NavbarCore({ color }: { color: string }) {
-  return (
-    <div className="w-8 h-8 relative shrink-0">
-      <Canvas 
-        camera={{ position: [0, 0, 1.8], fov: 45 }} 
-        gl={{ alpha: true, antialias: true }}
-        style={{ pointerEvents: "none" }}
-      >
-        <ambientLight intensity={1.5} />
-        <pointLight position={[2, 2, 2]} intensity={1.5} />
-        <MeshCore color={color} />
-      </Canvas>
-    </div>
-  );
-}
 
 export default function Navbar() {
   const { theme, toggle } = useTheme();
   const navRef = React.useRef<HTMLElement>(null);
-  const [hasWebGL, setHasWebGL] = React.useState(false);
   const [colors, setColors] = React.useState({ primary: "#F4D03F", secondary: "#4DA3FF" });
-
-  React.useEffect(() => {
-    setHasWebGL(checkWebGL());
-  }, []);
 
   React.useEffect(() => {
     const isDark = theme === "dark";
@@ -146,14 +90,19 @@ export default function Navbar() {
 
         <div className="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4">
-            {hasWebGL ? (
-              <NavbarCore color={colors.primary} />
-            ) : (
-              <div 
-                className="w-4 h-4 border-2 animate-spin shrink-0" 
-                style={{ borderColor: colors.primary, borderTopColor: "transparent" }} 
-              />
-            )}
+            <svg 
+              viewBox="0 0 24 24" 
+              fill="none" 
+              stroke="currentColor" 
+              strokeWidth="2.5" 
+              strokeLinecap="round" 
+              strokeLinejoin="round" 
+              className="w-5 h-5 shrink-0"
+              style={{ color: colors.primary }}
+            >
+              <polyline points="4 17 10 11 4 5" />
+              <line x1="12" y1="19" x2="20" y2="19" />
+            </svg>
             <a href="#" className="font-mono font-bold text-lg text-foreground hover:text-primary transition-colors flex items-center gap-2">
               RUDRANIL_KESH
             </a>

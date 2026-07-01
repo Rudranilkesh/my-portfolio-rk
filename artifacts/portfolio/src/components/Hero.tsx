@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import photoPath from "@assets/image_1781379530485.png";
-import HeroCanvas from "./HeroCanvas";
 import VisitorCounter from "./VisitorCounter";
 import gsap from "gsap";
 
@@ -133,12 +132,11 @@ export default function Hero() {
       id="hero"
       className="relative min-h-[calc(100vh-4rem)] flex flex-col justify-center overflow-hidden border-b-2 border-border pt-12 lg:pt-0"
     >
-      {/* ── Background canvas ── */}
-      <HeroCanvas />
+
 
       {/* ── Perspective grid overlay ── */}
       <div
-        className="pointer-events-none absolute inset-0 z-0"
+        className="pointer-events-none absolute inset-0 -z-20"
         style={{
           backgroundImage: "linear-gradient(hsl(var(--foreground)/0.04) 1px,transparent 1px),linear-gradient(90deg,hsl(var(--foreground)/0.04) 1px,transparent 1px)",
           backgroundSize: "60px 60px",
