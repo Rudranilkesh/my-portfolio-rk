@@ -8,11 +8,11 @@ gsap.registerPlugin(ScrollTrigger);
 const MAIL = "rudranilkesh6@gmail.com";
 
 const socialLinks = [
-  { id: "GH", label: "GitHub",   url: "https://github.com/Rudranilkesh",                         handle: "@Rudranilkesh",        color: "#F4D03F" },
-  { id: "LI", label: "LinkedIn", url: "https://www.linkedin.com/in/rudranil-kesh-3aa8b3360/",    handle: "rudranil-kesh",        color: "#4DA3FF" },
-  { id: "LC", label: "LeetCode", url: "https://leetcode.com/u/rudranilkesh/",                     handle: "@rudranilkesh",        color: "#00FF66" },
-  { id: "XX", label: "X / Twitter", url: "https://x.com/kesh_rudranil",                          handle: "@kesh_rudranil",       color: "#F4D03F" },
-  { id: "ML", label: "Email",    url: `mailto:${MAIL}`,                                           handle: MAIL,                   color: "#FF4D4D" },
+  { id: "GH", icon: "ri-github-fill", label: "GitHub",   url: "https://github.com/Rudranilkesh",                         handle: "@Rudranilkesh",        color: "#F4D03F" },
+  { id: "LI", icon: "ri-linkedin-box-fill", label: "LinkedIn", url: "https://www.linkedin.com/in/rudranilkesh6/",    handle: "rudranilkesh6",        color: "#4DA3FF" },
+  { id: "LC", icon: "ri-code-box-fill", label: "LeetCode", url: "https://leetcode.com/u/rudranilkesh/",                     handle: "@rudranilkesh",        color: "#00FF66" },
+  { id: "XX", icon: "ri-twitter-x-fill", label: "X / Twitter", url: "https://x.com/kesh_rudranil",                          handle: "@kesh_rudranil",       color: "#F4D03F" },
+  { id: "ML", icon: "ri-mail-fill", label: "Email",    url: `mailto:${MAIL}`,                                           handle: MAIL,                   color: "#FF4D4D" },
 ];
 
 export default function Contact() {
@@ -24,39 +24,31 @@ export default function Contact() {
   const [message, setMessage] = useState("");
   const [sent, setSent]       = useState(false);
   const [activeLine, setActiveLine] = useState(0);
-  const [blink, setBlink]     = useState(true);
-
-  /* cursor blink */
-  useEffect(() => {
-    const id = setInterval(() => setBlink(b => !b), 500);
-    return () => clearInterval(id);
-  }, []);
 
   /* 3-D tilt on terminal panel */
   useEffect(() => {
     const el = terminalRef.current;
-    if (!el) return;
+    if (!el || window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) return;
+    gsap.set(el, { transformPerspective: 900, transformOrigin: "center center", willChange: "transform" });
+    const setRotationY = gsap.quickTo(el, "rotationY", { duration: 0.4, ease: "power3.out" });
+    const setRotationX = gsap.quickTo(el, "rotationX", { duration: 0.4, ease: "power3.out" });
     const onMove = (e: MouseEvent) => {
       const rect = el.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top  + rect.height / 2;
       const dx = (e.clientX - cx) / (rect.width  / 2);
       const dy = (e.clientY - cy) / (rect.height / 2);
-      gsap.to(el, {
-        rotationY: dx * 6,
-        rotationX: -dy * 4,
-        duration: 0.4,
-        ease: "power2.out",
-        transformPerspective: 900,
-        transformOrigin: "center center",
-      });
+      setRotationY(dx * 6);
+      setRotationX(-dy * 4);
     };
-    const onLeave = () => {
-      gsap.to(el, { rotationY: 0, rotationX: 0, duration: 0.6, ease: "power3.out" });
-    };
+    const onLeave = () => { setRotationY(0); setRotationX(0); };
     el.addEventListener("mousemove", onMove);
     el.addEventListener("mouseleave", onLeave);
-    return () => { el.removeEventListener("mousemove", onMove); el.removeEventListener("mouseleave", onLeave); };
+    return () => {
+      el.removeEventListener("mousemove", onMove);
+      el.removeEventListener("mouseleave", onLeave);
+      gsap.set(el, { willChange: "auto" });
+    };
   }, []);
 
   /* scroll-in 3-D */
@@ -170,7 +162,7 @@ export default function Contact() {
                             className="flex-1 bg-transparent font-mono text-sm py-2 focus:outline-none text-foreground placeholder:text-muted-foreground/50"
                           />
                           {activeLine === idx && (
-                            <span className="font-mono text-primary text-sm" style={{ opacity: blink ? 1 : 0 }}>▌</span>
+                            <span className="terminal-caret font-mono text-primary text-sm" aria-hidden="true">▌</span>
                           )}
                         </div>
                       </div>
@@ -232,9 +224,9 @@ export default function Contact() {
                 }}
               >
                 {/* id badge */}
-                <div className="w-10 h-10 flex items-center justify-center border-2 shrink-0 font-mono text-xs font-bold transition-colors duration-200"
+                <div className="w-10 h-10 flex items-center justify-center border-2 shrink-0 text-xl transition-colors duration-200"
                   style={{ borderColor: link.color, color: link.color, background:`${link.color}18` }}>
-                  {link.id}
+                  <i className={link.icon} aria-hidden="true" />
                 </div>
 
                 <div className="flex-1 min-w-0">

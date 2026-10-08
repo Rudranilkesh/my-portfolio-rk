@@ -2,8 +2,12 @@ import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import LetterGlitch from "@/components/LetterGlitch";
+import BootingAnimation from "@/booting_sequence/src/App";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
+import { useState } from "react";
+import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "framer-motion";
 
 import { ThemeProvider } from "@/contexts/ThemeContext";
 
@@ -19,14 +23,55 @@ function Router() {
 }
 
 function App() {
+  const [loadingComplete, setLoadingComplete] = useState(false);
+  const reducedMotion = useReducedMotion();
+
+  const handleLoadingComplete = () => {
+    setLoadingComplete(true);
+  };
+
   return (
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-            <Router />
-          </WouterRouter>
-          <Toaster />
+          <MotionConfig reducedMotion="user">
+          <div className="min-h-screen bg-background text-foreground relative overflow-x-clip">
+            {/* Loading Screen */}
+            <AnimatePresence>
+              {!loadingComplete && (
+                <motion.div key="boot" className="fixed inset-0 z-[9999]" initial={false}
+                  exit={{ opacity: 0, y: reducedMotion ? 0 : -24 }}
+                  transition={{ duration: reducedMotion ? 0.15 : 0.7, ease: [0.22, 1, 0.36, 1] }}>
+                  <BootingAnimation onComplete={handleLoadingComplete} />
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Main Portfolio Content */}
+            {loadingComplete && (
+              <>
+                <div className="letter-glitch-backdrop fixed inset-0 z-0 pointer-events-none">
+                  <LetterGlitch
+                    glitchSpeed={80}
+                    centerVignette={true}
+                    outerVignette={false}
+                    smooth={true}
+                    backgroundColor="transparent"
+                    glitchColors={["#00e676", "#ff7a00", "#008cff", "#ff2bd6"]}
+                  />
+                </div>
+                <motion.div className="relative z-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                  transition={{ duration: reducedMotion ? 0.15 : 0.8, ease: [0.22, 1, 0.36, 1] }}>
+                  <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+                    <Router />
+                  </WouterRouter>
+                </motion.div>
+              </>
+            )}
+
+            <Toaster />
+          </div>
+          </MotionConfig>
         </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>

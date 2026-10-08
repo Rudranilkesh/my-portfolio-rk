@@ -1,0 +1,8 @@
+{
+  "name": "Operator Portfolio Landing Page",
+  "description": "A cinematic, terminal-inspired landing page with smooth animations and a premium dark aesthetic.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

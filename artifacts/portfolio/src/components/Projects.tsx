@@ -1,43 +1,41 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import gsap from "gsap";
-import ScrollTrigger from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
+import ScrollStack, { ScrollStackItem } from "./ui/ScrollStack";
 
 const projects = [
   {
     id: 1,
     num: "01",
-    title: "Online Voting Application",
-    difficulty: "Hard",
-    date: "Jan–Feb 2026",
-    tech: ["Node.js", "Express.js", "REST APIs", "JavaScript", "HTML", "CSS"],
-    description: "Backend-driven voting system with RESTful APIs for voter registration, candidate management, and secure vote casting.",
-    github: "https://github.com/Rudranilkesh",
-    live: null,
+    title: "Interactive Task Manager",
+    difficulty: "Easy",
+    date: "Jan–Feb 2025",
+    tech: ["JavaScript", "HTML", "CSS"],
+    description: "Build a fully interactive Task Manager Application using only HTML, CSS, and Vanilla JavaScript.",
+    github: "https://github.com/Rudranilkesh/js_practice/tree/main/DOM/dom_assignment_1",
+    live: "https://taskflowrk.vercel.app/",
   },
   {
     id: 2,
     num: "02",
-    title: "Assignment 1",
+    title: "Karcha tracking",
     difficulty: "Easy",
     date: null,
-    tech: ["HTML", "CSS", "Responsive"],
-    description: "Minimal responsive layout showcasing clean semantic HTML and CSS structure.",
-    github: "https://github.com/Rudranilkesh/assignment1easy",
-    live: "https://assignment1easy.vercel.app/",
+    tech: ["HTML", "CSS", "JavaScript"],
+    description: "is a personal finance tracking web app that runs entirely inside the browser.",
+    github: "https://github.com/Rudranilkesh/js_practice/tree/main/DOM/dom_assignment_2",
+    live: "https://karchakitnahua.vercel.app",
   },
   {
     id: 3,
     num: "03",
-    title: "Assignment 2",
-    difficulty: "Hard",
+    title: "track-productivity by rajdev...",
+    difficulty: "Medium",
     date: null,
-    tech: ["JavaScript", "CSS Grid", "Interactivity"],
-    description: "Advanced frontend challenge with complex grid structures, rich interactive states, and clean design patterns.",
-    github: "https://github.com/Rudranilkesh/assignment2hard",
-    live: "https://rudranilkesh.github.io/assignment2hard/",
+    tech: ["JavaScript", "Vite", "Notification System Integrate"],
+    description: "A productivity dashboard (Todo, Planner, Goals, Pomodoro, Weather) with an escalating multi-channel notification system — desktop,email — that nags users until overdue tasks get done.",
+    github: "https://github.com/Rudranilkesh/js_practice/tree/main/DOM/dom_assignment_3",
+    live: "https://track-productivity.vercel.app/",
   },
   {
     id: 4,
@@ -91,30 +89,34 @@ function ProjectCard({ project, index }: { project: typeof projects[0]; index: n
 
   useEffect(() => {
     const el = cardRef.current;
-    if (!el) return;
+    if (!el || window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) return;
+    gsap.set(el, { transformPerspective: 800, willChange: "transform" });
+    const setRotationY = gsap.quickTo(el, "rotationY", { duration: 0.25, ease: "power3.out" });
+    const setRotationX = gsap.quickTo(el, "rotationX", { duration: 0.25, ease: "power3.out" });
+    const setDepth = gsap.quickTo(el, "z", { duration: 0.25, ease: "power3.out" });
     const onMove = (e: MouseEvent) => {
       const r  = el.getBoundingClientRect();
       const dx = (e.clientX - r.left  - r.width  / 2) / (r.width  / 2);
       const dy = (e.clientY - r.top   - r.height / 2) / (r.height / 2);
-      gsap.to(el, {
-        rotationY: dx * 12,
-        rotationX: -dy * 8,
-        z: 30,
-        duration: 0.25,
-        ease: "power2.out",
-        transformPerspective: 800,
-      });
+      setRotationY(dx * 12);
+      setRotationX(-dy * 8);
+      setDepth(20);
     };
     const onLeave = () => {
-      gsap.to(el, { rotationY: 0, rotationX: 0, z: 0, duration: 0.6, ease: "elastic.out(1,0.5)" });
+      setRotationY(0);
+      setRotationX(0);
+      setDepth(0);
       setHovered(false);
     };
+    const onEnter = () => setHovered(true);
     el.addEventListener("mousemove", onMove);
     el.addEventListener("mouseleave", onLeave);
-    el.addEventListener("mouseenter", () => setHovered(true));
+    el.addEventListener("mouseenter", onEnter);
     return () => {
       el.removeEventListener("mousemove", onMove);
       el.removeEventListener("mouseleave", onLeave);
+      el.removeEventListener("mouseenter", onEnter);
+      gsap.set(el, { willChange: "auto" });
     };
   }, []);
 
@@ -238,25 +240,8 @@ export default function Projects() {
     activeFilter === "All" ? true : p.difficulty === activeFilter
   );
 
-  /* ScrollTrigger: staggered 3D entrance */
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(".project-card-3d",
-        { y: 80, rotationX: 30, opacity: 0, transformPerspective: 800, scale: 0.92 },
-        {
-          y: 0, rotationX: 0, opacity: 1, scale: 1,
-          stagger: { each: 0.12, grid: "auto", from: "start" },
-          duration: 0.75,
-          ease: "back.out(1.3)",
-          scrollTrigger: { trigger: ".projects-grid", start: "top 85%", toggleActions: "play none none none" },
-        }
-      );
-    }, sectionRef);
-    return () => ctx.revert();
-  }, [activeFilter]);
-
   return (
-    <section ref={sectionRef} id="projects" className="py-24 border-b-2 border-border bg-background">
+    <section ref={sectionRef} id="projects" className="py-24 border-b-2 border-border bg-transparent">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* heading + filters */}
@@ -267,7 +252,7 @@ export default function Projects() {
             <h2 className="section-heading font-mono text-2xl md:text-3xl font-bold text-foreground"
               data-text="[02 // PROJECTS]">[02 // PROJECTS]</h2>
             <p className="font-mono text-xs text-muted-foreground mt-2">
-              // {projects.length} projects — hover cards for 3D tilt
+              // {projects.length} projects — scroll to explore the stack
             </p>
           </div>
 
@@ -276,7 +261,7 @@ export default function Projects() {
               const active = activeFilter === f;
               const s = f !== "All" ? difficultyStyle[f] : null;
               return (
-                <button key={f} onClick={() => setActiveFilter(f)}
+                <button key={f} onClick={() => setActiveFilter(f)} aria-pressed={active}
                   className="px-4 py-1.5 font-mono text-xs border-2 font-bold uppercase transition-all duration-200"
                   style={{
                     borderColor: active && s ? s.border : "hsl(var(--border))",
@@ -300,12 +285,15 @@ export default function Projects() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="projects-grid grid md:grid-cols-2 lg:grid-cols-3 gap-8"
-            style={{ perspective: 1200 }}
+            className="projects-stack"
           >
-            {filtered.map((project, i) => (
-              <ProjectCard key={project.id} project={project} index={i} />
-            ))}
+            <ScrollStack>
+              {filtered.map((project, i) => (
+                <ScrollStackItem key={project.id}>
+                  <ProjectCard project={project} index={i} />
+                </ScrollStackItem>
+              ))}
+            </ScrollStack>
           </motion.div>
         </AnimatePresence>
 

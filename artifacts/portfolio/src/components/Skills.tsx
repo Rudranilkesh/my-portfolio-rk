@@ -73,7 +73,6 @@ export default function Skills() {
       rows.forEach((row, i) => {
         const fromLeft = i % 2 === 0;
         const fill = row.querySelector<HTMLElement>(".skill-bar-fill");
-        const targetW = fill?.dataset.level ?? "0";
 
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -103,8 +102,8 @@ export default function Skills() {
         if (fill) {
           tl.fromTo(
             fill,
-            { width: "0%" },
-            { width: `${targetW}%`, duration: 0.8, ease: "power2.out" },
+            { scaleX: 0, transformOrigin: "left" },
+            { scaleX: 1, duration: 0.8, ease: "power2.out" },
             "-=0.3"
           );
         }
@@ -184,7 +183,7 @@ export default function Skills() {
                         className="skill-bar-fill absolute left-0 top-0 h-full"
                         data-level={skill.level}
                         style={{
-                          width: "0%",
+                          width: `${skill.level}%`,
                           background: `linear-gradient(90deg, ${colorMap[group.color]}, ${bgMap[group.color]})`,
                           boxShadow: `0 0 10px 1px ${colorMap[group.color]}88`,
                         }}

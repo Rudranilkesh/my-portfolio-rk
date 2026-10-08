@@ -1,1 +1,13 @@
+# === RUN INSTRUCTIONS ===
+
+# 1. Start the Backend API Server (on port 5000, connected to MongoDB)
+# In PowerShell:
+$env:PORT="5000"; $env:MONGODB_URI="mongodb://localhost:27017/portfolio"; pnpm --filter @workspace/api-server run dev
+
+# Or in Windows CMD:
+set PORT=5000 && set MONGODB_URI=mongodb://localhost:27017/portfolio && pnpm --filter @workspace/api-server run dev
+
+# -------------------------------------------------------------
+
+# 2. Start the Portfolio Frontend (on port 5173, proxied to port 5000)
 pnpm --filter @workspace/portfolio run dev

@@ -50,17 +50,25 @@ export default function VisitorCounter() {
   /* 3-D mouse tilt */
   useEffect(() => {
     const el = cardRef.current;
-    if (!el) return;
+    if (!el || window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) return;
+    gsap.set(el, { transformPerspective: 600, willChange: "transform" });
+    const setRotationY = gsap.quickTo(el, "rotationY", { duration: 0.35, ease: "power3.out" });
+    const setRotationX = gsap.quickTo(el, "rotationX", { duration: 0.35, ease: "power3.out" });
     const onMove = (e: MouseEvent) => {
       const r = el.getBoundingClientRect();
       const dx = (e.clientX - r.left - r.width  / 2) / (r.width  / 2);
       const dy = (e.clientY - r.top  - r.height / 2) / (r.height / 2);
-      gsap.to(el, { rotationY: dx * 7, rotationX: -dy * 5, duration: 0.35, ease: "power2.out", transformPerspective: 600 });
+      setRotationY(dx * 7);
+      setRotationX(-dy * 5);
     };
-    const onLeave = () => gsap.to(el, { rotationY: 0, rotationX: 0, duration: 0.7, ease: "elastic.out(1,0.5)" });
+    const onLeave = () => { setRotationY(0); setRotationX(0); };
     el.addEventListener("mousemove", onMove);
     el.addEventListener("mouseleave", onLeave);
-    return () => { el.removeEventListener("mousemove", onMove); el.removeEventListener("mouseleave", onLeave); };
+    return () => {
+      el.removeEventListener("mousemove", onMove);
+      el.removeEventListener("mouseleave", onLeave);
+      gsap.set(el, { willChange: "auto" });
+    };
   }, []);
 
   const digits = count !== null ? String(count).padStart(6, "0").split("") : "------".split("");
@@ -70,6 +78,7 @@ export default function VisitorCounter() {
       initial={{ opacity: 0, y: 20, rotateX: -20 }}
       animate={{ opacity: 1, y: 0, rotateX: 0 }}
       transition={{ delay: 1, duration: 0.7, type: "spring", stiffness: 90 }}
+      className="w-fit max-w-full"
       style={{ perspective: 600 }}
     >
       <div
@@ -86,15 +95,15 @@ export default function VisitorCounter() {
           style={{ backgroundImage: "repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.07) 3px,rgba(0,0,0,0.07) 4px)" }} />
 
         {/* top bar */}
-        <div className="flex items-center gap-1.5 px-3 py-1.5 border-b border-border/50 bg-muted/40">
+        <div className="flex items-center gap-1.5 px-2.5 py-1 border-b border-border/50 bg-muted/40">
           <motion.span animate={{ opacity: [1, 0.3, 1] }} transition={{ duration: 1.2, repeat: Infinity }}
             className="w-1.5 h-1.5 rounded-full bg-[#00FF66]" />
           <span className="font-mono text-[9px] uppercase tracking-widest text-muted-foreground">VISITOR_COUNT.exe</span>
         </div>
 
-        <div className="px-4 py-3">
+        <div className="px-3 py-2">
           {/* digit display */}
-          <div className="flex items-center gap-0.5 justify-center mb-2">
+          <div className="flex items-center gap-0.5 justify-center mb-1.5">
             {/* leading label */}
             <span className="font-mono text-[10px] text-muted-foreground mr-2">#</span>
 
@@ -102,9 +111,9 @@ export default function VisitorCounter() {
             <div className="flex gap-1">
               {digits.map((d, i) => (
                 <div key={i}
-                  className="relative flex items-center justify-center font-mono font-bold text-xl overflow-hidden"
+                  className="relative flex items-center justify-center font-mono font-bold text-base overflow-hidden"
                   style={{
-                    width: "1.6rem", height: "2rem",
+                    width: "1.35rem", height: "1.65rem",
                     background: "hsl(var(--background))",
                     border: "1px solid hsl(var(--border)/0.4)",
                     color: live ? "#00FF66" : "hsl(var(--primary))",

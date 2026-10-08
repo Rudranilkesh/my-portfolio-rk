@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 interface LetterGlitchProps {
   glitchColors?: string[];
@@ -8,262 +8,146 @@ interface LetterGlitchProps {
   outerVignette?: boolean;
   smooth?: boolean;
   characters?: string;
+  backgroundColor?: string;
 }
+type RGB = [number, number, number];
+type Letter = { char: string; color: RGB; start: RGB; target: RGB; progress: number };
+const DEFAULT_COLORS = ['#2b4539', '#61dca3', '#61b3dc'];
 
-const LetterGlitch = ({
-  glitchColors = ['#2b4539', '#61dca3', '#61b3dc'],
-  className = '',
-  glitchSpeed = 50,
-  centerVignette = false,
-  outerVignette = true,
-  smooth = true,
-  characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$&*()-_+=/[]{};:<>.,0123456789'
-}: LetterGlitchProps) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const animationRef = useRef<number | null>(null);
-  const letters = useRef<Array<{
-    char: string;
-    color: string;
-    startColor: string;
-    targetColor: string;
-    colorProgress: number;
-  }>>([]);
-  const grid = useRef({ columns: 0, rows: 0 });
-  const context = useRef<CanvasRenderingContext2D | null>(null);
-  const lastGlitchTime = useRef(Date.now());
-
-  const lettersAndSymbols = Array.from(characters);
-
-  const fontSize = 16;
-  const charWidth = 10;
-  const charHeight = 20;
-
-  const getRandomChar = () => {
-    return lettersAndSymbols[Math.floor(Math.random() * lettersAndSymbols.length)];
-  };
-
-  const getRandomColor = () => {
-    return glitchColors[Math.floor(Math.random() * glitchColors.length)];
-  };
-
-  const hexToRgb = (hex: string) => {
-    const shorthandRegex = /^#?([a-f\d])([a-f\d])([a-f\d])$/i;
-    hex = hex.replace(shorthandRegex, (_m, r, g, b) => {
-      return r + r + g + g + b + b;
-    });
-
-    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    return result
-      ? {
-          r: parseInt(result[1], 16),
-          g: parseInt(result[2], 16),
-          b: parseInt(result[3], 16)
-        }
-      : null;
-  };
-
-  const interpolateColor = (start: { r: number; g: number; b: number }, end: { r: number; g: number; b: number }, factor: number) => {
-    const result = {
-      r: Math.round(start.r + (end.r - start.r) * factor),
-      g: Math.round(start.g + (end.g - start.g) * factor),
-      b: Math.round(start.b + (end.b - start.b) * factor)
-    };
-    return `rgb(${result.r}, ${result.g}, ${result.b})`;
-  };
-
-  const calculateGrid = (width: number, height: number) => {
-    const columns = Math.ceil(width / charWidth);
-    const rows = Math.ceil(height / charHeight);
-    return { columns, rows };
-  };
-
-  const initializeLetters = (columns: number, rows: number) => {
-    grid.current = { columns, rows };
-    const totalLetters = columns * rows;
-    letters.current = Array.from({ length: totalLetters }, () => {
-      const color = getRandomColor();
-      return {
-        char: getRandomChar(),
-        color: color,
-        startColor: color,
-        targetColor: color,
-        colorProgress: 1
-      };
-    });
-  };
-
-  const resizeCanvas = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const parent = canvas.parentElement;
-    if (!parent) return;
-
-    const dpr = window.devicePixelRatio || 1;
-    const rect = parent.getBoundingClientRect();
-
-    canvas.width = rect.width * dpr;
-    canvas.height = rect.height * dpr;
-
-    canvas.style.width = `${rect.width}px`;
-    canvas.style.height = `${rect.height}px`;
-
-    if (context.current) {
-      context.current.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-
-    const { columns, rows } = calculateGrid(rect.width, rect.height);
-    initializeLetters(columns, rows);
-
-    drawLetters();
-  };
-
-  const drawLetters = () => {
-    if (!context.current || !canvasRef.current || letters.current.length === 0) return;
-    const ctx = context.current;
-    const { width, height } = canvasRef.current.getBoundingClientRect();
-    ctx.clearRect(0, 0, width, height);
-    ctx.font = `${fontSize}px monospace`;
-    ctx.textBaseline = 'top';
-
-    letters.current.forEach((letter, index) => {
-      const x = (index % grid.current.columns) * charWidth;
-      const y = Math.floor(index / grid.current.columns) * charHeight;
-      ctx.fillStyle = letter.color;
-      ctx.fillText(letter.char, x, y);
-    });
-  };
-
-  const updateLetters = () => {
-    if (!letters.current || letters.current.length === 0) return;
-
-    const updateCount = Math.max(1, Math.floor(letters.current.length * 0.05));
-
-    for (let i = 0; i < updateCount; i++) {
-      const index = Math.floor(Math.random() * letters.current.length);
-      if (!letters.current[index]) continue;
-
-      letters.current[index].char = getRandomChar();
-      letters.current[index].startColor = letters.current[index].color;
-      letters.current[index].targetColor = getRandomColor();
-
-      if (!smooth) {
-        letters.current[index].color = letters.current[index].targetColor;
-        letters.current[index].colorProgress = 1;
-      } else {
-        letters.current[index].colorProgress = 0;
-      }
-    }
-  };
-
-  const handleSmoothTransitions = () => {
-    let needsRedraw = false;
-    letters.current.forEach(letter => {
-      if (letter.colorProgress < 1) {
-        letter.colorProgress += 0.05;
-        if (letter.colorProgress > 1) letter.colorProgress = 1;
-
-        const startRgb = hexToRgb(letter.startColor);
-        const endRgb = hexToRgb(letter.targetColor);
-        if (startRgb && endRgb) {
-          letter.color = interpolateColor(startRgb, endRgb, letter.colorProgress);
-          needsRedraw = true;
-        }
-      }
-    });
-
-    if (needsRedraw) {
-      drawLetters();
-    }
-  };
-
-  const animate = () => {
-    const now = Date.now();
-    if (now - lastGlitchTime.current >= glitchSpeed) {
-      updateLetters();
-      drawLetters();
-      lastGlitchTime.current = now;
-    }
-
-    if (smooth) {
-      handleSmoothTransitions();
-    }
-
-    animationRef.current = requestAnimationFrame(animate);
-  };
-
+export default function LetterGlitch({
+  glitchColors = DEFAULT_COLORS, className = '', glitchSpeed = 50,
+  centerVignette = false, outerVignette = true, smooth = true,
+  characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#$&*()-_+=/[]{};:<>.,0123456789',
+  backgroundColor = '#000000',
+}: LetterGlitchProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const paletteKey = glitchColors.join(',');
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    context.current = canvas.getContext('2d');
-    resizeCanvas();
-    animate();
-
-    let resizeTimeout: NodeJS.Timeout;
-
-    const handleResize = () => {
-      clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(() => {
-        if (animationRef.current) {
-          cancelAnimationFrame(animationRef.current);
+    const parent = canvas?.parentElement;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !parent || !ctx) return;
+    const palette: RGB[] = (paletteKey || DEFAULT_COLORS.join(',')).split(',').map(hex => {
+      const value = hex.replace('#', '');
+      const full = value.length === 3 ? value.split('').map(c => c + c).join('') : value;
+      return [0, 2, 4].map(offset => parseInt(full.slice(offset, offset + 2), 16) || 0) as RGB;
+    });
+    const symbols = Array.from(characters || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const coarse = window.matchMedia('(pointer: coarse)');
+    const cellWidth = 10, cellHeight = 20;
+    let columns = 0;
+    let letters: Letter[] = [];
+    const active = new Set<number>();
+    let raf = 0, lastFrame = 0, lastGlitch = 0, scrollingUntil = 0;
+    let resumeTimer: ReturnType<typeof setTimeout> | undefined;
+    let frameInterval = coarse.matches ? 1000 / 20 : 1000 / 30;
+    let averageCost = 0;
+    const randomColor = () => palette[Math.floor(Math.random() * palette.length)];
+    const randomChar = () => symbols[Math.floor(Math.random() * symbols.length)];
+    const paint = (index: number) => {
+      const letter = letters[index];
+      const x = (index % columns) * cellWidth;
+      const y = Math.floor(index / columns) * cellHeight;
+      // Repaint only the changing tile; the rest of the canvas stays intact.
+      ctx.clearRect(x, y, cellWidth, cellHeight);
+      ctx.fillStyle = `rgb(${letter.color.map(Math.round).join(',')})`;
+      ctx.fillText(letter.char, x, y);
+    };
+    const resize = () => {
+      const rect = parent.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, coarse.matches ? 1 : 1.25);
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      canvas.style.width = `${rect.width}px`;
+      canvas.style.height = `${rect.height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.font = '16px monospace';
+      ctx.textBaseline = 'top';
+      columns = Math.ceil(rect.width / cellWidth);
+      active.clear();
+      letters = Array.from({ length: columns * Math.ceil(rect.height / cellHeight) }, () => {
+        const color = randomColor();
+        return { char: randomChar(), color, start: color, target: color, progress: 1 };
+      });
+      letters.forEach((_, index) => paint(index));
+    };
+    const animate = (now: number) => {
+      raf = 0;
+      if (document.hidden || reduced.matches || now < scrollingUntil) return;
+      if (now - lastFrame >= frameInterval) {
+        const elapsed = Math.min(100, now - lastFrame || frameInterval);
+        lastFrame = now;
+        const started = performance.now();
+        if (now - lastGlitch >= Math.max(glitchSpeed, 80)) {
+          const changes = Math.max(1, Math.floor(letters.length * 0.015));
+          for (let i = 0; i < changes; i++) {
+            const index = Math.floor(Math.random() * letters.length);
+            const letter = letters[index];
+            if (!letter) continue;
+            letter.char = randomChar();
+            letter.start = letter.color;
+            letter.target = randomColor();
+            letter.progress = smooth ? 0 : 1;
+            if (!smooth) letter.color = letter.target;
+            active.add(index);
+          }
+          lastGlitch = now;
         }
-        resizeCanvas();
-        animate();
-      }, 100);
-    };
-
-    window.addEventListener('resize', handleResize);
-
-    return () => {
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current);
+        active.forEach(index => {
+          const letter = letters[index];
+          if (letter.progress < 1) {
+            letter.progress = Math.min(1, letter.progress + elapsed / 250);
+            letter.color = letter.start.map((value, channel) => value + (letter.target[channel] - value) * letter.progress) as RGB;
+          }
+          paint(index);
+          if (letter.progress === 1) active.delete(index);
+        });
+        averageCost = averageCost * 0.9 + (performance.now() - started) * 0.1;
+        if (averageCost > 6) frameInterval = Math.min(100, frameInterval + 5);
       }
-      window.removeEventListener('resize', handleResize);
+      raf = requestAnimationFrame(animate);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [glitchSpeed, smooth]);
-
-  const containerStyle: React.CSSProperties = {
-    position: 'relative',
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#000000',
-    overflow: 'hidden'
-  };
-
-  const canvasStyle: React.CSSProperties = {
-    display: 'block',
-    width: '100%',
-    height: '100%'
-  };
-
-  const outerVignetteStyle: React.CSSProperties = {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-    pointerEvents: 'none',
-    background: 'radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,1) 100%)'
-  };
-
-  const centerVignetteStyle: React.CSSProperties = {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-    pointerEvents: 'none',
-    background: 'radial-gradient(circle, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0) 60%)'
-  };
-
+    const resume = () => {
+      if (!raf && !document.hidden && !reduced.matches) {
+        lastFrame = performance.now();
+        raf = requestAnimationFrame(animate);
+      }
+    };
+    const syncVisibility = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (!document.hidden) resume();
+    };
+    const onScroll = () => {
+      // Keep the backdrop visible while giving scrolling the frame budget.
+      scrollingUntil = performance.now() + 120;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      clearTimeout(resumeTimer);
+      resumeTimer = setTimeout(resume, 130);
+    };
+    resize();
+    resume();
+    const observer = new ResizeObserver(resize);
+    observer.observe(parent);
+    document.addEventListener('visibilitychange', syncVisibility);
+    reduced.addEventListener('change', syncVisibility);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(resumeTimer);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', syncVisibility);
+      reduced.removeEventListener('change', syncVisibility);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [paletteKey, characters, glitchSpeed, smooth]);
   return (
-    <div style={containerStyle} className={className}>
-      <canvas ref={canvasRef} style={canvasStyle} />
-      {outerVignette && <div style={outerVignetteStyle}></div>}
-      {centerVignette && <div style={centerVignetteStyle}></div>}
+    <div className={className} style={{ position: 'relative', width: '100%', height: '100%', backgroundColor, overflow: 'hidden' }}>
+      <canvas ref={canvasRef} aria-hidden="true" style={{ display: 'block', width: '100%', height: '100%' }} />
+      {outerVignette && <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(circle, rgba(0,0,0,0) 60%, rgba(0,0,0,1) 100%)' }} />}
+      {centerVignette && <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', background: 'radial-gradient(circle, rgba(0,0,0,0) 0%, rgba(0,0,0,0.4) 70%, rgba(0,0,0,0.6) 100%)' }} />}
     </div>
   );
-};
-
-export default LetterGlitch;
+}

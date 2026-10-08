@@ -59,31 +59,24 @@ function EduCard({
   /* 3-D tilt on hover */
   useEffect(() => {
     const el = cardRef.current;
-    if (!el) return;
+    if (!el || window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) return;
+    gsap.set(el, { transformPerspective: 700, willChange: "transform" });
+    const setRotationY = gsap.quickTo(el, "rotationY", { duration: 0.25, ease: "power3.out" });
+    const setRotationX = gsap.quickTo(el, "rotationX", { duration: 0.25, ease: "power3.out" });
     const onMove = (e: MouseEvent) => {
       const r = el.getBoundingClientRect();
       const dx = (e.clientX - r.left - r.width / 2) / (r.width / 2);
       const dy = (e.clientY - r.top - r.height / 2) / (r.height / 2);
-      gsap.to(el, {
-        rotationY: dx * 14,
-        rotationX: -dy * 10,
-        duration: 0.25,
-        ease: "power2.out",
-        transformPerspective: 700,
-      });
+      setRotationY(dx * 14);
+      setRotationX(-dy * 10);
     };
-    const onLeave = () =>
-      gsap.to(el, {
-        rotationY: 0,
-        rotationX: 0,
-        duration: 0.7,
-        ease: "elastic.out(1,0.5)",
-      });
+    const onLeave = () => { setRotationY(0); setRotationX(0); };
     el.addEventListener("mousemove", onMove);
     el.addEventListener("mouseleave", onLeave);
     return () => {
       el.removeEventListener("mousemove", onMove);
       el.removeEventListener("mouseleave", onLeave);
+      gsap.set(el, { willChange: "auto" });
     };
   }, []);
 
@@ -135,7 +128,7 @@ function EduCard({
           {/* scan sweep */}
           <motion.div
             className="absolute inset-x-0 h-8 pointer-events-none"
-            animate={{ top: ["-20%", "120%"] }}
+            animate={{ y: [-32, 320] }}
             transition={{
               duration: 3,
               repeat: Infinity,
@@ -249,7 +242,7 @@ export default function Resume() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="resume" className="py-24 border-b-2 border-border bg-background">
+    <section ref={sectionRef} id="resume" className="py-24 border-b-2 border-border bg-transparent">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* heading */}

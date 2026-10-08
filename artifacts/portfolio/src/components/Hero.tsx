@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
-import photoPath from "@assets/image_1781379530485.png";
+import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "framer-motion";
 import VisitorCounter from "./VisitorCounter";
+import HeroQuickLinks from "./HeroQuickLinks";
+import HeroLikeCounter from "./HeroLikeCounter";
+import TechText from "./ui/TechText";
+import { useTheme } from "@/contexts/ThemeContext";
 import gsap from "gsap";
 
 /* ── Floating data chip ───────────────────────────────────────── */
@@ -15,7 +18,7 @@ function Chip({ label, color, delay, x, y }: { label: string; color: string; del
     >
       <motion.div
         animate={{ y: [0, -8, 0], rotateZ: [-2, 2, -2] }}
-        transition={{ duration: 3 + delay, repeat: Infinity, ease: "easeInOut" }}
+        transition={{ duration: 3 + delay, repeat: Infinity, ease: [0.2, 0.8, 0.22, 1] }}
         className="px-2 py-1 font-mono text-[10px] font-bold uppercase border whitespace-nowrap"
         style={{ borderColor: color, color, background: `${color}18`, boxShadow: `0 0 10px ${color}44` }}
       >
@@ -28,10 +31,12 @@ function Chip({ label, color, delay, x, y }: { label: string; color: string; del
 /* ── Typewriter ───────────────────────────────────────────────── */
 function Typewriter({ texts }: { texts: string[] }) {
   const [idx, setIdx] = useState(0);
-  const [displayed, setDisplayed] = useState("");
+  const [displayed, setDisplayed] = useState(texts[0]);
   const [deleting, setDeleting] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
+    if (reducedMotion) return;
     const target = texts[idx];
     let t: ReturnType<typeof setTimeout> | undefined;
 
@@ -47,11 +52,11 @@ function Typewriter({ texts }: { texts: string[] }) {
     }
 
     return () => { if (t !== undefined) clearTimeout(t); };
-  }, [displayed, deleting, idx, texts]);
+  }, [displayed, deleting, idx, texts, reducedMotion]);
 
   return (
     <span>
-      {displayed}
+      {reducedMotion ? texts[0] : displayed}
       <span className="inline-block w-0.5 h-5 bg-primary ml-0.5 align-middle animate-pulse" />
     </span>
   );
@@ -59,11 +64,13 @@ function Typewriter({ texts }: { texts: string[] }) {
 
 /* ── Main Hero ────────────────────────────────────────────────── */
 export default function Hero() {
+  const { theme } = useTheme();
   const cardRef    = useRef<HTMLDivElement>(null);
   const photoRef   = useRef<HTMLDivElement>(null);
   const heroRef    = useRef<HTMLElement>(null);
   const textRef    = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   /* spring mouse values for parallax */
   const rawX = useMotionValue(0);
@@ -80,10 +87,14 @@ export default function Hero() {
     return () => clearTimeout(timer);
   }, []);
 
-  /* 3D tilt on photo card */
+  /* 3D tilt on photo card: quickTo reuses one tween per axis instead of queuing on every pointer event. */
   useEffect(() => {
     const card = cardRef.current;
-    if (!card) return;
+    if (!card || window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) return;
+
+    gsap.set(card, { transformPerspective: 900, transformOrigin: "center center", willChange: "transform" });
+    const setRotationY = gsap.quickTo(card, "rotationY", { duration: 0.35, ease: "power3.out" });
+    const setRotationX = gsap.quickTo(card, "rotationX", { duration: 0.35, ease: "power3.out" });
 
     const onMove = (e: MouseEvent) => {
       const rect = card.getBoundingClientRect();
@@ -91,27 +102,26 @@ export default function Hero() {
       const cy = rect.top  + rect.height / 2;
       const dx = (e.clientX - cx) / (rect.width  / 2);
       const dy = (e.clientY - cy) / (rect.height / 2);
-      gsap.to(card, {
-        rotationY:  dx * 18,
-        rotationX: -dy * 14,
-        duration: 0.35,
-        ease: "power2.out",
-        transformPerspective: 900,
-        transformOrigin: "center center",
-      });
+      setRotationY(dx * 18);
+      setRotationX(-dy * 14);
     };
     const onLeave = () => {
-      gsap.to(card, { rotationY: 0, rotationX: 0, duration: 0.8, ease: "elastic.out(1,0.5)" });
+      setRotationY(0);
+      setRotationX(0);
     };
     card.addEventListener("mousemove", onMove);
     card.addEventListener("mouseleave", onLeave);
-    return () => { card.removeEventListener("mousemove", onMove); card.removeEventListener("mouseleave", onLeave); };
+    return () => {
+      card.removeEventListener("mousemove", onMove);
+      card.removeEventListener("mouseleave", onLeave);
+      gsap.set(card, { willChange: "auto" });
+    };
   }, []);
 
   /* global mouse → parallax values */
   useEffect(() => {
     const hero = heroRef.current;
-    if (!hero) return;
+    if (!hero || window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) return;
     const onMove = (e: MouseEvent) => {
       const rect = hero.getBoundingClientRect();
       rawX.set((e.clientX - rect.left) / rect.width  * 2 - 1);
@@ -130,7 +140,7 @@ export default function Hero() {
     <section
       ref={heroRef}
       id="hero"
-      className="relative min-h-[calc(100vh-4rem)] flex flex-col justify-center overflow-hidden border-b-2 border-border pt-12 lg:pt-0"
+      className="hero-console relative min-h-[calc(100svh-6rem)] flex flex-col justify-center overflow-hidden border-b-2 border-border pt-24"
     >
 
 
@@ -149,20 +159,21 @@ export default function Hero() {
       <div className="pointer-events-none absolute inset-0 scanline opacity-[0.03] z-20" />
 
       {/* ── Main grid ── */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full z-10 relative grid lg:grid-cols-12 gap-12 items-center py-16">
+      <div aria-hidden="true" className="hero-scrim absolute inset-0 pointer-events-none" />
+      <div className="hero-layout px-5 sm:px-8 lg:px-[4vw] w-full z-10 relative grid lg:grid-cols-12 gap-16 lg:gap-12 items-center pt-12 pb-20 lg:py-14">
 
         {/* LEFT: text */}
         <motion.div
           ref={textRef}
           style={{ x: textX, y: textY }}
-          className="lg:col-span-7 flex flex-col gap-6 order-2 lg:order-1"
+          className="hero-copy min-w-0 lg:col-span-7 flex flex-col gap-5 order-1"
         >
           {/* status chips */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="flex flex-wrap gap-2 text-xs sm:text-sm font-mono text-secondary mb-2 uppercase"
+            className="flex flex-wrap gap-2 text-[9px] sm:text-[10px] font-mono text-secondary mb-2 uppercase w-fit"
           >
             {["STATUS: ACTIVE_DEVELOPMENT", "LOCATION: WB_INDIA", "OPEN_TO_WORK: TRUE"].map((t, i) => (
               <motion.span
@@ -170,50 +181,34 @@ export default function Hero() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.15 + i * 0.1 }}
-                className="border border-secondary/30 bg-secondary/10 px-2 py-1"
+                className="border border-secondary/40 bg-card px-2 py-1.5"
               >
                 [{t}]
               </motion.span>
             ))}
           </motion.div>
 
-          {/* 3-D stacked name */}
-          <div className="relative">
-            {/* shadow layers for 3D depth */}
-            {[4, 3, 2, 1].map((n) => (
-              <div
-                key={n}
-                className="absolute select-none pointer-events-none font-bold leading-none tracking-tight uppercase"
-                style={{
-                  fontSize: "clamp(3rem,8vw,7.5rem)",
-                  top: n * 3,
-                  left: n * 3,
-                  color: n === 4 ? "hsl(var(--primary)/0.15)" : n === 3 ? "hsl(var(--primary)/0.2)" : n === 2 ? "hsl(var(--primary)/0.3)" : "hsl(var(--primary)/0.5)",
-                }}
-              >
-                RUDRANIL<br />KESH
-              </div>
-            ))}
-            <motion.h1
-              initial={{ opacity: 0, x: -40, rotateY: -15 }}
+          {/* Keep a semantic heading while the canvas draws the interactive wordmark. */}
+          <motion.div className="hero-tech-name"
+              initial={{ opacity: 0, x: reducedMotion ? 0 : -24, rotateY: 0 }}
               animate={{ opacity: 1, x: 0, rotateY: 0 }}
-              transition={{ duration: 0.7, delay: 0.2, type: "spring", stiffness: 100 }}
-              className="relative text-foreground font-bold leading-none tracking-tight uppercase"
-              style={{
-                fontSize: "clamp(3rem,8vw,7.5rem)",
-                textShadow: "0 0 40px hsl(var(--primary)/0.2)",
-              }}
-            >
-              RUDRANIL<br />KESH
-            </motion.h1>
-          </div>
+              transition={{ duration: 0.9, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}>
+            <h1 aria-label="Rudranil Kesh" className={reducedMotion ? "hero-static-name" : "sr-only"}>RUDRANIL<br />KESH</h1>
+            {!reducedMotion && <div aria-hidden="true">
+              {["RUDRANIL", "KESH"].map(name => <div className="hero-tech-line" key={name}>
+                <TechText text={name} fontWeight={700} fontSize={150} reveal="letter" dashLength={4} dashGap={2} specks={15}
+                  color={theme === "dark" ? "#f5f5f5" : "#111111"} accentColor={theme === "dark" ? "#F4D03F" : "#0066ff"}
+                  align="left" fitText="RUDRANIL" introDuration={2.8} draggable={false} reach={140} />
+              </div>)}
+            </div>}
+          </motion.div>
 
           {/* typewriter role */}
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.45 }}
-            className="font-mono text-lg sm:text-xl text-primary max-w-2xl"
+            className="font-mono text-base sm:text-lg text-primary max-w-2xl min-h-7"
           >
             &gt;&gt; {loaded && (
               <Typewriter texts={[
@@ -230,84 +225,39 @@ export default function Hero() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.55 }}
-            className="font-mono text-sm text-muted-foreground"
+            className="font-mono text-sm text-muted-foreground max-w-md leading-relaxed"
           >
             // building things that run fast, scale well, and look sharp
           </motion.p>
 
-          {/* animated stat row */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6 }}
-            className="flex gap-6 font-mono text-xs uppercase"
-          >
-            {[
-              { val: "5+", label: "Projects" },
-              { val: "3+", label: "Languages" },
-              { val: "7.85", label: "CGPA" },
-            ].map(({ val, label }) => (
-              <div key={label} className="flex flex-col items-start">
-                <span className="text-2xl font-bold text-primary">{val}</span>
-                <span className="text-muted-foreground">{label}</span>
-              </div>
-            ))}
-          </motion.div>
-
-          {/* visitor counter */}
-          <div className="inline-block mt-2">
-            <VisitorCounter />
-          </div>
-
-          {/* CTAs */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7 }}
-            className="flex flex-wrap gap-4 mt-2"
-          >
-            <a
-              href="/Rudranil_resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="cyber-button px-6 py-3 text-sm font-bold bg-primary text-primary-foreground border-primary text-center"
-            >
-              [DOWNLOAD CV]
-            </a>
-            <button onClick={() => handleScrollTo("#projects")} className="cyber-button px-6 py-3 text-sm font-bold">
-              [VIEW PROJECTS]
-            </button>
-            <button onClick={() => handleScrollTo("#contact")} className="cyber-button px-6 py-3 text-sm font-bold text-secondary border-secondary hover:bg-secondary/10">
-              [CONTACT OPERATOR]
-            </button>
-          </motion.div>
+          <HeroQuickLinks onScrollTo={handleScrollTo} />
         </motion.div>
 
         {/* RIGHT: 3-D photo card */}
         <motion.div
-          initial={{ opacity: 0, x: 60, rotateY: -20 }}
-          animate={{ opacity: 1, x: 0, rotateY: 0 }}
-          transition={{ duration: 0.8, delay: 0.3, type: "spring", stiffness: 80 }}
-          className="lg:col-span-5 order-1 lg:order-2 flex justify-center lg:justify-end"
+          initial={{ opacity: 0, y: reducedMotion ? 0 : 32, scale: reducedMotion ? 1 : 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 1, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="hero-visual min-w-0 lg:col-span-5 order-2 flex flex-col items-center lg:items-end lg:pr-[3vw]"
           style={{ perspective: 1000 }}
         >
           <div
             ref={cardRef}
-            className="relative w-72 h-72 sm:w-80 sm:h-80 md:w-96 md:h-96"
+            className="hero-portrait relative w-64 h-64 sm:w-80 sm:h-80 lg:w-[clamp(352px,28vw,480px)] lg:h-[clamp(352px,28vw,480px)]"
             style={{ transformStyle: "preserve-3d", cursor: "pointer" }}
           >
             {/* floating chips around the card */}
-            <Chip label="Node.js"    color="#00FF66" delay={0.9}  x="-30%"  y="10%" />
-            <Chip label="Python"     color="#4DA3FF" delay={1.1}  x="105%"  y="15%" />
-            <Chip label="Express"    color="#F4D03F" delay={1.3}  x="-20%"  y="80%" />
-            <Chip label="ReactJS"    color="#4DA3FF" delay={1.5}  x="100%"  y="70%" />
+            <Chip label="Node.js"    color="#00FF66" delay={0.6}  x="-12%"  y="10%" />
+            <Chip label="Python"     color="#4DA3FF" delay={0.7}  x="86%"  y="15%" />
+            <Chip label="Express"    color="#F4D03F" delay={0.8}  x="-10%"  y="80%" />
+            <Chip label="ReactJS"    color="#4DA3FF" delay={0.9}  x="86%"  y="70%" />
             <Chip label="BCA ▸ 7.85" color="#F4D03F" delay={1.7} x="20%"   y="-14%" />
 
             {/* outer glow ring */}
             <motion.div
               className="absolute -inset-6 rounded-none -z-10"
               animate={{ opacity: [0.3, 0.7, 0.3] }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+              transition={{ duration: 3, repeat: Infinity, ease: [0.2, 0.8, 0.22, 1] }}
               style={{ background: "radial-gradient(ellipse,hsl(var(--secondary)/0.35) 0%,transparent 70%)" }}
             />
 
@@ -351,7 +301,7 @@ export default function Hero() {
             >
               <motion.div
                 className="absolute inset-x-0 h-12"
-                animate={{ top: ["-10%", "110%"] }}
+                animate={{ y: [-48, 432] }}
                 transition={{ duration: 2.5, repeat: Infinity, ease: "linear", repeatDelay: 2 }}
                 style={{
                   background: "linear-gradient(180deg, transparent 0%, hsl(var(--secondary)/0.15) 50%, transparent 100%)",
@@ -363,7 +313,7 @@ export default function Hero() {
             <motion.div
               className="absolute inset-0 z-10 pointer-events-none mix-blend-color-dodge"
               animate={{ opacity: [0.08, 0.18, 0.08] }}
-              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+              transition={{ duration: 4, repeat: Infinity, ease: [0.2, 0.8, 0.22, 1] }}
               style={{ background: "linear-gradient(135deg, hsl(var(--primary)/0.4) 0%, hsl(var(--secondary)/0.4) 100%)" }}
             />
 
@@ -377,9 +327,15 @@ export default function Hero() {
             {/* photo */}
             <div ref={photoRef} className="absolute inset-0 overflow-hidden">
               <img
-                src={photoPath}
+                src="/assets/images/portrait-768.webp"
+                srcSet="/assets/images/portrait-384.webp 384w, /assets/images/portrait-768.webp 768w"
+                sizes="(min-width: 1715px) 480px, (min-width: 1258px) 28vw, (min-width: 1024px) 352px, (min-width: 640px) 320px, 256px"
+                width={768}
+                height={768}
+                decoding="async"
+                fetchPriority="high"
                 alt="Rudranil Kesh"
-                className="w-full h-full object-cover filter grayscale contrast-125 brightness-90 hover:grayscale-0 transition-all duration-700"
+                className="w-full h-full object-cover filter grayscale contrast-125 brightness-90 hover:grayscale-0 transition-all duration-700 transition-smooth ease-premium"
                 style={{ display: "block" }}
               />
             </div>
@@ -392,24 +348,28 @@ export default function Hero() {
               <span>RUDRANIL_KESH.jpg</span>
               <motion.span
                 animate={{ opacity: [1, 0.3, 1] }}
-                transition={{ duration: 1.2, repeat: Infinity }}
+                transition={{ duration: 1.2, repeat: Infinity, ease: [0.2, 0.8, 0.22, 1] }}
               >● REC</motion.span>
             </div>
+          </div>
+          <div className="hero-social-counters mt-6">
+            <VisitorCounter />
+            <HeroLikeCounter />
           </div>
         </motion.div>
       </div>
 
       {/* ── Scroll hint ── */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.5 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 font-mono text-xs text-muted-foreground"
-      >
-        <span>SCROLL_DOWN</span>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1.5, ease: [0.2, 0.8, 0.22, 1] }}
+            className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 font-mono text-xs text-muted-foreground"
+          >
+        {/* scroll hint text removed */}
         <motion.div
           animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
+          transition={{ duration: 1.2, repeat: Infinity, ease: [0.2, 0.8, 0.22, 1] }}
           className="w-px h-10 bg-gradient-to-b from-primary to-transparent"
         />
       </motion.div>

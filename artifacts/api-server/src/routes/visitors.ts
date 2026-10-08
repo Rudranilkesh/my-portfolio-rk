@@ -1,41 +1,30 @@
 import { Router, type IRouter } from "express";
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "fs";
-import { join } from "path";
+import { Counter } from "../lib/mongodb";
 
 const router: IRouter = Router();
 
-const DATA_DIR = join(process.cwd(), "data");
-const FILE = join(DATA_DIR, "visitors.json");
-
-function readCount(): number {
-  try {
-    if (!existsSync(FILE)) return 0;
-    const raw = readFileSync(FILE, "utf-8");
-    return JSON.parse(raw).count ?? 0;
-  } catch {
-    return 0;
-  }
-}
-
-function writeCount(n: number) {
-  try {
-    if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
-    writeFileSync(FILE, JSON.stringify({ count: n, updatedAt: new Date().toISOString() }), "utf-8");
-  } catch {
-    /* ignore write errors */
-  }
-}
-
 /* GET /api/visitors — return current count without incrementing */
-router.get("/visitors", (_req, res) => {
-  res.json({ count: readCount() });
+router.get("/visitors", async (_req, res) => {
+  try {
+    const record = await Counter.findOne({ key: "visitors" });
+    res.json({ count: record ? record.count : 0 });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch visitor count" });
+  }
 });
 
 /* POST /api/visitors/hit — increment and return new count */
-router.post("/visitors/hit", (_req, res) => {
-  const next = readCount() + 1;
-  writeCount(next);
-  res.json({ count: next });
+router.post("/visitors/hit", async (_req, res) => {
+  try {
+    const record = await Counter.findOneAndUpdate(
+      { key: "visitors" },
+      { $inc: { count: 1 } },
+      { new: true, upsert: true }
+    );
+    res.json({ count: record.count });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to increment visitor count" });
+  }
 });
 
 export default router;

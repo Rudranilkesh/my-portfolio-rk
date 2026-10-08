@@ -2,16 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import gsap from "gsap";
 import ScrollTrigger from "gsap/ScrollTrigger";
-import photoPath from "@assets/image_1781379530485.png";
-
-gsap.registerPlugin(ScrollTrigger);
+import BorderGlow from "./BorderGlow";
 
 /* ── CountUp ─────────────────────────────────────────────────── */
 function CountUp({ to, suffix = "" }: { to: number | string; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) return;
     if (typeof to === "string") { el.textContent = to; return; }
     const proxy = { val: 0 };
     const st = ScrollTrigger.create({
@@ -36,17 +34,25 @@ function CountUp({ to, suffix = "" }: { to: number | string; suffix?: string }) 
 function use3DTilt(ref: React.RefObject<HTMLElement | null>, strength = 14) {
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || window.matchMedia("(pointer: coarse), (prefers-reduced-motion: reduce)").matches) return;
+    gsap.set(el, { transformPerspective: 900, willChange: "transform" });
+    const setRotationY = gsap.quickTo(el, "rotationY", { duration: 0.3, ease: "power3.out" });
+    const setRotationX = gsap.quickTo(el, "rotationX", { duration: 0.3, ease: "power3.out" });
     const onMove = (e: MouseEvent) => {
       const r  = el.getBoundingClientRect();
       const dx = (e.clientX - r.left  - r.width  / 2) / (r.width  / 2);
       const dy = (e.clientY - r.top   - r.height / 2) / (r.height / 2);
-      gsap.to(el, { rotationY: dx * strength, rotationX: -dy * (strength * 0.7), duration: 0.3, ease: "power2.out", transformPerspective: 900 });
+      setRotationY(dx * strength);
+      setRotationX(-dy * (strength * 0.7));
     };
-    const onLeave = () => gsap.to(el, { rotationY: 0, rotationX: 0, duration: 0.7, ease: "elastic.out(1,0.5)" });
+    const onLeave = () => { setRotationY(0); setRotationX(0); };
     el.addEventListener("mousemove", onMove);
     el.addEventListener("mouseleave", onLeave);
-    return () => { el.removeEventListener("mousemove", onMove); el.removeEventListener("mouseleave", onLeave); };
+    return () => {
+      el.removeEventListener("mousemove", onMove);
+      el.removeEventListener("mouseleave", onLeave);
+      gsap.set(el, { willChange: "auto" });
+    };
   }, [ref, strength]);
 }
 
@@ -115,11 +121,12 @@ export default function About() {
   }, []);
 
   return (
-    <section ref={sectionRef} id="about" className="py-24 border-b-2 border-border overflow-hidden bg-background">
+    <section ref={sectionRef} id="about" className="py-24 border-b-2 border-border overflow-hidden bg-transparent transition-smooth ease-premium">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* heading */}
         <motion.div initial={{ opacity:0, y:20 }} whileInView={{ opacity:1, y:0 }}
+          transition={{ duration: 0.7, ease: [0.2, 0.8, 0.22, 1] }}
           viewport={{ once:true, margin:"-100px" }} className="mb-14">
           <h2 className="section-heading font-mono text-2xl md:text-3xl font-bold text-foreground"
             data-text="[01 // ABOUT]">[01 // ABOUT]</h2>
@@ -130,8 +137,9 @@ export default function About() {
 
           {/* ── LEFT: 3-D profile card ── */}
           <div className="lg:col-span-4" ref={cardRef} style={{ transformStyle:"preserve-3d" }}>
-            <div className="border-2 border-border bg-card relative overflow-hidden"
-              style={{ boxShadow:"6px 6px 0 hsl(var(--primary))" }}>
+            <BorderGlow className="p-0" backgroundColor="transparent" borderRadius={8} glowRadius={36} glowIntensity={0.9}>
+              <div className="border-2 border-border bg-card relative overflow-hidden"
+                style={{ boxShadow:"6px 6px 0 hsl(var(--primary))" }}>
 
               {/* title bar */}
               <div className="flex items-center gap-2 px-3 py-2 border-b border-border bg-muted/50">
@@ -144,17 +152,17 @@ export default function About() {
               {/* photo */}
               <div className="relative overflow-hidden group" style={{ aspectRatio:"1" }}>
                 <motion.div className="absolute inset-0 pointer-events-none z-10"
-                  animate={{ opacity:[0,1,0] }} transition={{ duration:3, repeat:Infinity, ease:"easeInOut" }}
+                  animate={{ opacity:[0,1,0] }} transition={{ duration:3, repeat:Infinity, ease: [0.2, 0.8, 0.22, 1] }}
                   style={{ background:"linear-gradient(180deg,transparent 0%,hsl(var(--secondary)/0.15) 50%,transparent 100%)",
                     animation:"none" }}>
                   <motion.div className="absolute inset-x-0 h-10"
-                    animate={{ top:["-10%","110%"] }}
+                    animate={{ y:[-40,400] }}
                     transition={{ duration:2.5, repeat:Infinity, ease:"linear", repeatDelay:1.5 }}
                     style={{ background:"linear-gradient(180deg,transparent,hsl(var(--secondary)/0.25),transparent)" }} />
                 </motion.div>
-                <div className="absolute inset-0 bg-primary/20 mix-blend-overlay z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                <img src={photoPath} alt="Rudranil Kesh"
-                  className="w-full h-full object-cover filter grayscale contrast-125 brightness-90 group-hover:grayscale-0 transition-all duration-600" />
+                <div className="absolute inset-0 bg-primary/20 mix-blend-overlay z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 transition-smooth ease-premium" />
+                <img src="/assets/images/portrait-384.webp" alt="Rudranil Kesh" width={384} height={384} loading="lazy" decoding="async"
+                  className="w-full h-full object-cover filter grayscale contrast-125 brightness-90 group-hover:grayscale-0 transition-all duration-600 transition-smooth ease-premium" />
                 <div className="absolute bottom-0 inset-x-0 font-mono text-[9px] text-primary px-2 py-1 flex justify-between"
                   style={{ background:"hsl(var(--background)/0.8)" }}>
                   <span>ID: RK-2024</span>
@@ -165,7 +173,7 @@ export default function About() {
               {/* data rows */}
               <div className="about-rows p-4 space-y-0">
                 {rows.map((row) => (
-                  <div key={row.label} className="about-row flex justify-between border-b border-border/30 py-2 font-mono text-xs">
+                  <div key={row.label} className="about-row flex justify-between border-b border-border/30 py-2 font-mono text-xs transition-smooth ease-premium">
                     <span className="text-muted-foreground">{row.label}:</span>
                     <span className={`font-bold text-right ${row.color}`}>{row.value}</span>
                   </div>
@@ -178,6 +186,7 @@ export default function About() {
                 )}
               </div>
             </div>
+          </BorderGlow>
           </div>
 
           {/* ── RIGHT: bio + interests + stats ── */}
@@ -206,7 +215,7 @@ export default function About() {
               <div className="interest-grid grid grid-cols-2 sm:grid-cols-4 gap-3">
                 {interests.map((item) => (
                   <div key={item.label}
-                    className="interest-card cyber-panel p-4 text-center group cursor-default hover:-translate-y-2 transition-transform duration-300"
+                    className="interest-card cyber-panel p-4 text-center group cursor-default hover:-translate-y-2 transition-transform duration-300 transition-smooth ease-premium shimmer"
                     style={{ transformStyle:"preserve-3d" }}>
                     <div className="text-3xl mb-2 group-hover:scale-125 transition-transform duration-300">{item.icon}</div>
                     <div className="font-mono text-xs font-bold text-primary">{item.label}</div>

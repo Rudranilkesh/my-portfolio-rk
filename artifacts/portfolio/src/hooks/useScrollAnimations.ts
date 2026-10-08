@@ -7,8 +7,11 @@ gsap.registerPlugin(ScrollTrigger);
 export function useScrollAnimations(booting: boolean) {
   useEffect(() => {
     if (booting) return;
-    
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let context: gsap.Context | undefined;
+
     const timer = setTimeout(() => {
+      context = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>(".section-heading").forEach(el => {
         gsap.fromTo(el, { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.8, ease: "power3.out",
           scrollTrigger: { trigger: el, start: "top 85%", toggleActions: "play none none reverse" }
@@ -45,25 +48,30 @@ export function useScrollAnimations(booting: boolean) {
         ease: "none",
         scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0 }
       });
-      
+
       const nav = document.querySelector<HTMLElement>("nav");
       if (nav) {
+        const setNavY = gsap.quickTo(nav, "yPercent", { duration: 0.3, ease: "power2.inOut" });
         ScrollTrigger.create({
           start: "top top",
           end: 99999,
           onUpdate: (self) => {
             if (self.direction === 1 && self.scroll() > 50) {
-              gsap.to(nav, { yPercent: -100, duration: 0.3, ease: "power2.inOut" });
+              setNavY(-100);
             } else {
-              gsap.to(nav, { yPercent: 0, duration: 0.3, ease: "power2.inOut" });
+              setNavY(0);
             }
           }
         });
       }
 
       ScrollTrigger.refresh();
+      });
     }, 100);
 
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      context?.revert();
+    };
   }, [booting]);
 }

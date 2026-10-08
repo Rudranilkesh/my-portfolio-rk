@@ -1,0 +1,16 @@
+.scroll-stack { position: relative; max-width: 960px; margin-inline: auto; padding-bottom: 12vh; }
+.scroll-stack-card { position: sticky; top: calc(var(--stack-top, 88px) + var(--stack-index, 0) * var(--stack-step)); margin-bottom: var(--stack-gap); }
+.scroll-stack-card:last-child { margin-bottom: 0; }
+.scroll-stack-card:focus-within { z-index: 10; }
+.scroll-stack-surface { transform-origin: top center; }
+.scroll-stack .project-card-3d { min-height: 340px; box-shadow: 6px 6px 0 hsl(var(--border) / .18); }
+.scroll-stack .project-card-3d h3 { font-size: clamp(1.25rem, 3vw, 2rem); }
+.scroll-stack .project-card-3d > .p-6 { padding: 2.5rem; padding-top: 3rem; }
+.scroll-stack .project-card-3d p { max-width: 65ch; }
+@media (max-width: 767px), (max-height: 650px), (prefers-reduced-motion: reduce) {
+  .scroll-stack { padding-bottom: 0; }
+  .scroll-stack-card { position: relative; top: auto; margin-bottom: 24px; }
+  .scroll-stack-surface { transform: none !important; }
+  .scroll-stack .project-card-3d { min-height: 0; }
+  .scroll-stack .project-card-3d > .p-6 { padding: 1.5rem; padding-top: 2.5rem; }
+}

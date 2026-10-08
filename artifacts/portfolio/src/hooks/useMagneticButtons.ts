@@ -2,9 +2,10 @@ import { useEffect } from "react";
 
 export function useMagneticButtons() {
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce), (pointer: coarse)').matches) return;
     const buttons = document.querySelectorAll<HTMLElement>(".cyber-button");
     const handlers: Array<{ el: HTMLElement; move: (e: MouseEvent) => void; leave: (e: MouseEvent) => void }> = [];
-    
+
     buttons.forEach(btn => {
       const move = (e: MouseEvent) => {
         const rect = btn.getBoundingClientRect();
@@ -19,7 +20,7 @@ export function useMagneticButtons() {
       btn.addEventListener("mouseleave", leave);
       handlers.push({ el: btn, move, leave });
     });
-    
+
     return () => {
       handlers.forEach(({ el, move, leave }) => {
         el.removeEventListener("mousemove", move);
