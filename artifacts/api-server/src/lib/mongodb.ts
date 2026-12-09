@@ -27,6 +27,9 @@ export async function connectMongoDB() {
   const uri = process.env.MONGODB_URI;
 
   if (!uri) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("MONGODB_URI is required in production");
+    }
     logger.warn("MONGODB_URI environment variable is not defined. Falling back to local MongoDB connection at 'mongodb://127.0.0.1:27017/portfolio'");
   }
 
