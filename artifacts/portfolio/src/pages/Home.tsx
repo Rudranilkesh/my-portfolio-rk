@@ -1,34 +1,35 @@
 import Hero from "@/components/Hero";
-import About from "@/components/About";
 import Projects from "@/components/Projects";
 import Skills from "@/components/Skills";
 import Resume from "@/components/Resume";
 import Contact from "@/components/Contact";
-import CustomCursor from "@/components/CustomCursor";
+import Process from "@/components/Process";
+import Activity from "@/components/Activity";
+import Journal from "@/components/Journal";
 import Navbar from "@/components/Navbar";
-import { useSmoothScroll } from "@/hooks/useSmoothScroll";
-import { useScrollAnimations } from "@/hooks/useScrollAnimations";
-import { useMagneticButtons } from "@/hooks/useMagneticButtons";
+import CustomCursor from "@/components/CustomCursor";
+import "@/styles/portfolio-flow.css";
 
 export default function Home() {
-  useSmoothScroll();
-  useScrollAnimations(false);
-  useMagneticButtons();
-
   return (
-    <div className="min-h-screen bg-transparent text-foreground relative">
+    <div className="portfolio-flow min-h-screen bg-transparent text-foreground relative">
       <CustomCursor />
-
-      <div className="scroll-progress-bar fixed top-0 left-0 h-[2px] w-full bg-primary z-[9998] origin-left scale-x-0" />
+      <a className="flow-skip" href="#main-content">
+        Skip to content
+      </a>
 
       <div>
         <Navbar />
-        <main className="pb-24">
+        <main id="main-content" tabIndex={-1}>
           <Hero />
-          <About />
-          <Projects />
-          <Skills />
-          <Resume />
+          <div className="flow-reading">
+            <Projects />
+            <Process />
+            <Skills />
+            <Activity />
+            <Resume />
+            <Journal />
+          </div>
           <Contact />
         </main>
       </div>
