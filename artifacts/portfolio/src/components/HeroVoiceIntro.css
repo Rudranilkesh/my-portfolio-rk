@@ -1,0 +1,83 @@
+.hero-voice {
+  width: min(100%, 465px);
+  margin-block: 0 20px;
+}
+.hero-voice-player {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid var(--flow-line);
+  border-inline-start: 2px solid hsl(var(--secondary));
+  background: hsl(var(--card));
+}
+.portfolio-flow .hero-voice-play {
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.hero-voice-label {
+  display: grid;
+  flex: none;
+  line-height: 1.3;
+}
+.hero-voice-label strong {
+  font-size: 13px;
+}
+.hero-voice-label small,
+.hero-voice-transcript,
+.hero-voice-error {
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+}
+.hero-voice-wave {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  color: hsl(var(--secondary));
+}
+.hero-voice-wave > svg:first-child {
+  flex: 1;
+  width: 100%;
+  height: 40px;
+  min-width: 0;
+  overflow: visible;
+}
+.hero-voice-wave path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.hero-voice-wave .hero-voice-trail {
+  opacity: 0.24;
+}
+.hero-voice-wave .hero-voice-trail use {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+}
+.hero-voice[data-playing="true"] .hero-voice-wave {
+  color: hsl(var(--primary));
+  filter: drop-shadow(0 0 4px hsl(var(--primary) / 0.38));
+}
+.hero-voice-transcript {
+  margin-top: 4px;
+}
+.hero-voice-transcript summary {
+  display: list-item;
+  width: fit-content;
+  padding: 6px 2px;
+}
+.hero-voice-transcript p {
+  padding: 10px 12px;
+  background: hsl(var(--card));
+  border: 1px solid var(--flow-line);
+  color: hsl(var(--foreground));
+}

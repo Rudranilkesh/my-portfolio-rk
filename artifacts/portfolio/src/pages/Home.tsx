@@ -10,7 +10,7 @@ import Navbar from "@/components/Navbar";
 import CustomCursor from "@/components/CustomCursor";
 import "@/styles/portfolio-flow.css";
 
-export default function Home() {
+export default function Home({ introReady }: { introReady: boolean }) {
   return (
     <div className="portfolio-flow min-h-screen bg-transparent text-foreground relative">
       <CustomCursor />
@@ -21,7 +21,7 @@ export default function Home() {
       <div>
         <Navbar />
         <main id="main-content" tabIndex={-1}>
-          <Hero />
+          <Hero introReady={introReady} />
           <div className="flow-reading">
             <Projects />
             <Process />

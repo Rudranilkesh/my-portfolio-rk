@@ -13,10 +13,10 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 
 const queryClient = new QueryClient();
 
-function Router() {
+function Router({ introReady }: { introReady: boolean }) {
   return (
     <Switch>
-      <Route path="/" component={Home} />
+      <Route path="/"><Home introReady={introReady} /></Route>
       <Route component={NotFound} />
     </Switch>
   );
@@ -24,6 +24,7 @@ function Router() {
 
 function App() {
   const [loadingComplete, setLoadingComplete] = useState(false);
+  const [introReady, setIntroReady] = useState(false);
   const reducedMotion = useReducedMotion();
 
   const handleLoadingComplete = useCallback(() => {
@@ -37,7 +38,7 @@ function App() {
           <MotionConfig reducedMotion="user">
           <div className="min-h-screen bg-background text-foreground relative overflow-x-clip">
             {/* Loading Screen */}
-            <AnimatePresence>
+            <AnimatePresence onExitComplete={() => setIntroReady(true)}>
               {!loadingComplete && (
                 <motion.div key="boot" className="fixed inset-0 z-[9999]" initial={false}
                   exit={{ opacity: 0, y: reducedMotion ? 0 : -24 }}
@@ -63,7 +64,7 @@ function App() {
                 <motion.div className="relative z-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                   transition={{ duration: reducedMotion ? 0.15 : 0.8, ease: [0.22, 1, 0.36, 1] }}>
                   <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-                    <Router />
+                    <Router introReady={introReady} />
                   </WouterRouter>
                 </motion.div>
               </>
