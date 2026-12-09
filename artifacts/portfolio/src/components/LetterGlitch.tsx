@@ -39,8 +39,7 @@ export default function LetterGlitch({
     let columns = 0;
     let letters: Letter[] = [];
     const active = new Set<number>();
-    let raf = 0, lastFrame = 0, lastGlitch = 0, scrollingUntil = 0;
-    let resumeTimer: ReturnType<typeof setTimeout> | undefined;
+    let raf = 0, lastFrame = 0, lastGlitch = 0;
     let frameInterval = coarse.matches ? 1000 / 20 : 1000 / 30;
     let averageCost = 0;
     const randomColor = () => palette[Math.floor(Math.random() * palette.length)];
@@ -74,7 +73,7 @@ export default function LetterGlitch({
     };
     const animate = (now: number) => {
       raf = 0;
-      if (document.hidden || reduced.matches || now < scrollingUntil) return;
+      if (document.hidden || reduced.matches) return;
       if (now - lastFrame >= frameInterval) {
         const elapsed = Math.min(100, now - lastFrame || frameInterval);
         lastFrame = now;
@@ -119,28 +118,17 @@ export default function LetterGlitch({
       raf = 0;
       if (!document.hidden) resume();
     };
-    const onScroll = () => {
-      // Keep the backdrop visible while giving scrolling the frame budget.
-      scrollingUntil = performance.now() + 120;
-      cancelAnimationFrame(raf);
-      raf = 0;
-      clearTimeout(resumeTimer);
-      resumeTimer = setTimeout(resume, 130);
-    };
     resize();
     resume();
     const observer = new ResizeObserver(resize);
     observer.observe(parent);
     document.addEventListener('visibilitychange', syncVisibility);
     reduced.addEventListener('change', syncVisibility);
-    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
-      clearTimeout(resumeTimer);
       observer.disconnect();
       document.removeEventListener('visibilitychange', syncVisibility);
       reduced.removeEventListener('change', syncVisibility);
-      window.removeEventListener('scroll', onScroll);
     };
   }, [paletteKey, characters, glitchSpeed, smooth]);
   return (

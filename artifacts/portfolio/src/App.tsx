@@ -6,7 +6,7 @@ import LetterGlitch from "@/components/LetterGlitch";
 import BootingAnimation from "@/booting_sequence/src/App";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "framer-motion";
 
 import { ThemeProvider } from "@/contexts/ThemeContext";
@@ -26,9 +26,9 @@ function App() {
   const [loadingComplete, setLoadingComplete] = useState(false);
   const reducedMotion = useReducedMotion();
 
-  const handleLoadingComplete = () => {
+  const handleLoadingComplete = useCallback(() => {
     setLoadingComplete(true);
-  };
+  }, []);
 
   return (
     <ThemeProvider>
@@ -52,12 +52,12 @@ function App() {
               <>
                 <div className="letter-glitch-backdrop fixed inset-0 z-0 pointer-events-none">
                   <LetterGlitch
-                    glitchSpeed={80}
-                    centerVignette={true}
+                    glitchSpeed={115}
+                    centerVignette={false}
                     outerVignette={false}
-                    smooth={true}
+                    smooth={false}
                     backgroundColor="transparent"
-                    glitchColors={["#00e676", "#ff7a00", "#008cff", "#ff2bd6"]}
+                    glitchColors={["#00e676", "#4da3ff", "#f4d03f", "#207d69"]}
                   />
                 </div>
                 <motion.div className="relative z-10" initial={{ opacity: 0 }} animate={{ opacity: 1 }}

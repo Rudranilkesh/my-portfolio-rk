@@ -53,12 +53,12 @@ function run({ reduced = false, coarse = false, dpr = 3 } = {}) {
   if (reduced) assert.equal(animatedDraws, 0, 'Reduced-motion background must remain static');
   else {
     assert.ok(animatedDraws < initialDraws * 5, 'Two-second animation must stay below the tile repaint budget');
-    events.get('scroll')();
     const beforeScroll = draws;
-    for (let i = 0; i < 6; i++) step();
-    assert.equal(draws, beforeScroll, 'Scrolling must suspend decorative repainting');
-    for (let i = 0; i < 20; i++) step();
-    assert.ok(draws > beforeScroll, 'Background must resume after scrolling');
+    for (let i = 0; i < 26; i++) {
+      events.get('scroll')?.();
+      step();
+    }
+    assert.ok(draws > beforeScroll, 'Background must keep shuffling during scroll');
     document.hidden = true;
     events.get('visibilitychange')();
     const beforeHidden = draws;
