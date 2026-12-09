@@ -69,13 +69,7 @@ importers:
 
   .:
     devDependencies:
-      '@rollup/rollup-win32-x64-msvc':
-        specifier: ^4.62.0
-        version: 4.62.0
       lightningcss:
-        specifier: ^1.32.0
-        version: 1.32.0
-      lightningcss-win32-x64-msvc:
         specifier: ^1.32.0
         version: 1.32.0
       prettier:
