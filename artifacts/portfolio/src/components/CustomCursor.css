@@ -1,0 +1,76 @@
+.flight-reticle {
+  display: none;
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 100;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  color: hsl(var(--primary));
+}
+
+@media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .portfolio-flow:has(.flight-reticle[data-active]):not(:has(dialog[open])),
+  .portfolio-flow:has(.flight-reticle[data-active]):not(:has(dialog[open])) * {
+    cursor: none !important;
+  }
+
+  .portfolio-flow:not(:has(dialog[open])) .flight-reticle[data-active] {
+    display: block;
+  }
+}
+
+.flight-reticle svg {
+  position: absolute;
+  top: -24px;
+  left: -24px;
+  pointer-events: none;
+  filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 3px currentColor);
+}
+
+.flight-reticle path {
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: 24px 24px;
+  transition: transform var(--flow-fast) ease-out, opacity var(--flow-fast) ease-out;
+}
+
+.flight-reticle-ring {
+  opacity: .75;
+  transform: rotate(18deg);
+}
+
+.flight-reticle-axis {
+  opacity: .7;
+}
+
+.flight-reticle-point {
+  fill: currentColor;
+}
+
+.flight-reticle-lock {
+  opacity: 0;
+}
+
+.flight-reticle[data-mode="lock"] {
+  color: hsl(var(--secondary));
+}
+
+.flight-reticle[data-mode="lock"] .flight-reticle-ring {
+  transform: scale(.78);
+  opacity: 1;
+}
+
+.flight-reticle[data-mode="lock"] .flight-reticle-axis {
+  transform: scale(1.04);
+}
+
+.flight-reticle[data-mode="lock"] .flight-reticle-lock {
+  opacity: 1;
+}
+
+.flight-reticle[data-pressed] .flight-reticle-ring {
+  transform: scale(.62);
+}
