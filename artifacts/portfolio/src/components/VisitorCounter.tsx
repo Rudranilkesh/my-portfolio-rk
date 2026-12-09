@@ -10,7 +10,8 @@ export default function VisitorCounter() {
   useEffect(() => {
     const controller = new AbortController();
     let active = true;
-    const timeout = setTimeout(() => controller.abort(), 8000);
+    // Render's free service can take about a minute to wake up.
+    const timeout = setTimeout(() => controller.abort(), 65_000);
     setStatus("loading");
     const read = async (hit: boolean) => {
       const response = await fetch(`/api/visitors${hit ? "/hit" : ""}`, {
