@@ -2,6 +2,7 @@ import express, { type ErrorRequestHandler, type Express } from "express";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
+import { sendHealth } from "./routes/health";
 import { logger } from "./lib/logger";
 
 const app: Express = express();
@@ -41,6 +42,7 @@ app.use(cors({ origin: frontendOrigin, methods: ["GET", "POST", "OPTIONS"] }));
 app.use(express.json({ limit: "8kb" }));
 app.use(express.urlencoded({ extended: false, limit: "8kb" }));
 
+app.get("/", sendHealth);
 app.use("/api", router);
 
 const handleError: ErrorRequestHandler = (error, _req, res, next) => {
