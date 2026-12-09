@@ -49,6 +49,7 @@ Thumbs.db
 .local/
 
 # Local credentials and environment overrides
+.vercel/
 .env
 .env.*
 !.env.example
