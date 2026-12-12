@@ -1,5 +1,3 @@
-import SectionIntro from "./ui/SectionIntro";
-import SectionHologram from "./SectionHologram";
 import { Boxes, Cpu, Database, ListTree } from "lucide-react";
 import {
   SiHtml5,
@@ -20,10 +18,19 @@ import {
   SiGit,
   SiGithub,
   SiPostman,
+  SiKotlin,
+  SiExpo,
+  SiTypescript,
+  SiMysql,
 } from "react-icons/si";
 import { TbSql } from "react-icons/tb";
 
 const skillIcons = {
+  Kotlin: [SiKotlin],
+  "React Native": [SiReact],
+  Expo: [SiExpo],
+  TypeScript: [SiTypescript],
+  MySQL: [SiMysql],
   "HTML & CSS": [SiHtml5, SiCss],
   JavaScript: [SiJavascript],
   React: [SiReact],
@@ -45,83 +52,37 @@ const skillIcons = {
   "Database management": [Database],
   "Operating systems": [Cpu],
 };
-export const groups = [
-  {
-    name: "Frontend",
-    code: "A",
-    tools: [
-      "HTML & CSS",
-      "JavaScript",
-      "React",
-      "Tailwind CSS",
-      "Vite",
-      "GSAP",
-    ],
-  },
-  {
-    name: "Backend & languages",
-    code: "B",
-    tools: [
-      "Node.js",
-      "Express.js",
-      "Python",
-      "SQL",
-      "MongoDB",
-      "EJS",
-      "Java",
-      "C / C++",
-    ],
-  },
-  {
-    name: "Tools & foundations",
-    code: "C",
-    tools: [
-      "Git & GitHub",
-      "Postman",
-      "Data structures",
-      "Object-oriented programming",
-      "Database management",
-      "Operating systems",
-    ],
-  },
+const rows = [
+  ["JavaScript", "TypeScript", "Python"],
+  ["HTML & CSS", "React", "Tailwind CSS", "Vite"],
+  ["Node.js", "Express.js", "MongoDB", "MySQL"],
+  ["React Native", "Expo", "Kotlin"],
+  ["Git & GitHub", "Postman", "SQL"],
 ] as const;
+const additional = ["Java", "C / C++", "EJS", "GSAP", "Data structures", "Object-oriented programming", "Database management", "Operating systems"] as const;
+
+function SkillRow({ tools }: { tools: readonly (keyof typeof skillIcons)[] }) {
+  return (
+    <ul className="skill-row">
+      {tools.map(tool => (
+        <li key={tool}>
+          <span aria-hidden="true">{skillIcons[tool].map((Icon, i) => <Icon key={i} />)}</span>
+          {tool}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function Skills() {
   return (
-    <section id="skills" className="flow-section flow-shell">
-      <SectionIntro
-        number="03"
-        label="TECH STACK"
-        title="Tools & languages"
-      >
-        <SectionHologram kind="stack" />
-        <p>
-          A growing toolkit for building interfaces, services, and the
-          connections between them.
-        </p>
-      </SectionIntro>
-      <div className="flow-skills-grid">
-        {groups.map((group) => (
-          <div key={group.code} className="flow-skill-group">
-            <div className="flow-skill-heading">
-              <span>{group.code}</span>
-              <h3>{group.name}</h3>
-              <span>{String(group.tools.length).padStart(2, "0")}</span>
-            </div>
-            <ul>
-              {group.tools.map((tool) => (
-                <li key={tool}>
-                  <span className="flow-skill-icon" aria-hidden="true">
-                    {skillIcons[tool].map((Icon, index) => (
-                      <Icon key={index} />
-                    ))}
-                  </span>
-                  <span>{tool}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+    <section id="skills">
+      <h2>Tools <em>&amp; languages</em></h2>
+      {rows.map(tools => <SkillRow key={tools[0]} tools={tools} />)}
+      <details>
+        <summary>More skills</summary>
+        <SkillRow tools={additional} />
+      </details>
     </section>
   );
 }
