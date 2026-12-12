@@ -1,0 +1,6 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "web-development-studio",
+  "version": "1.0.1",
+  "description": "Design, implement, and verify interactive websites and full-stack web applications."
+}

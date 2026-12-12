@@ -1,0 +1,15 @@
+{
+  "name": "web-development-studio",
+  "version": "1.0.1",
+  "description": "Design, implement, and verify interactive websites and full-stack web applications.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Web Development Studio",
+    "shortDescription": "Build websites and verify real user flows.",
+    "developerName": "Rudranil",
+    "category": "Developer Tools",
+    "defaultPrompt": [
+      "Use Web Development Studio to design, build, and verify this web feature."
+    ]
+  }
+}
