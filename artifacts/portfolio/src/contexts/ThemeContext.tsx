@@ -4,7 +4,7 @@ type Theme = "dark" | "light";
 const ThemeContext = createContext<{ theme: Theme; toggle: () => void }>({ theme: "dark", toggle: () => {} });
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem("rk-theme") as Theme) || "dark");
+  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem("rk-theme") as Theme) || "light");
   
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
