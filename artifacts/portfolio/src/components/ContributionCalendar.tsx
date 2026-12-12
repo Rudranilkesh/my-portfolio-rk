@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { SiGithub } from "react-icons/si";
+import { ArrowUpRight } from "lucide-react";
 
 const snapshotUrl = "https://raw.githubusercontent.com/Rudranilkesh/Rudranilkesh/main/data/contributions.json";
 const dayMs = 86_400_000;
@@ -113,10 +115,15 @@ export default function ContributionCalendar({ enabled }: { enabled: boolean }) 
 
   return (
     <div className="flow-contribution-panel">
-      <h2>GitHub contributions</h2>
+      <div className="calendar-heading">
+        <h2>GitHub <em>contributions</em></h2>
+        <a className="flow-calendar-source" href="https://github.com/Rudranilkesh#contribution-activity" target="_blank" rel="noopener noreferrer">
+          <SiGithub aria-hidden="true" /> View on GitHub <ArrowUpRight aria-hidden="true" />
+        </a>
+      </div>
       {query.data ? (
         <>
-          <p className="flow-calendar-total"><strong>{query.data.total.toLocaleString()}</strong> in the last year</p>
+          <p className="flow-calendar-total"><strong>{query.data.total.toLocaleString()}</strong> contributions in the last year</p>
           <Calendar days={query.data.days} />
         </>
       ) : (
@@ -125,9 +132,6 @@ export default function ContributionCalendar({ enabled }: { enabled: boolean }) 
           {query.isError && <button type="button" className="flow-button" onClick={() => void query.refetch()}>Retry</button>}
         </div>
       )}
-      <a className="flow-calendar-source" href="https://github.com/Rudranilkesh#contribution-activity" target="_blank" rel="noopener noreferrer">
-        View contributions on GitHub <span aria-hidden="true">↗</span>
-      </a>
     </div>
   );
 }

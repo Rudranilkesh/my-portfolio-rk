@@ -25,6 +25,12 @@ body:has(.personal) {
   --primary-foreground: 150 10% 10%;
 }
 .personal {
+  --duration-stagger: 40ms;
+  --duration-quick: 150ms;
+  --duration-fast: 250ms;
+  --duration-medium: 350ms;
+  --ease-smooth-out: cubic-bezier(.22, 1, .36, 1);
+  isolation: isolate;
   --ink: hsl(var(--foreground));
   --muted: hsl(var(--muted-foreground));
   --accent: hsl(var(--primary));
@@ -56,7 +62,53 @@ body:has(.personal) {
 .personal .skip { position: absolute; top: -100px; }
 .personal .skip:focus { top: 6px; background: hsl(var(--background)); }
 .personal header, .personal .credits { justify-content: space-between; border-bottom: var(--rule); }
-.personal header { padding: 24px 0; }
+.personal header { padding: 24px 0; border-color: #ffffff26; }
+.personal :is(header, .hero-field) {
+  --muted-foreground: 146 30% 91%;
+  --primary: 148 52% 77%;
+  --primary-foreground: 155 50% 10%;
+  --accent: hsl(var(--primary));
+  --ink: #fffef8;
+  --muted: hsl(var(--muted-foreground));
+  --rule: 1px solid #ffffff66;
+  color: var(--ink);
+}
+.hero-field {
+  position: relative;
+  padding-bottom: clamp(96px, 10vw, 150px);
+}
+/* Anchor the arc to the hero so expanding the transcript moves the fade down. */
+.hero-field::before, .hero-field::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -120px auto 0 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+}
+.hero-field::before {
+  background: radial-gradient(ellipse 162% 100% at 61% 0%,
+    #030605 14%, #091d16 34%, #103c2c 55%, #20573e 73%,
+    var(--fade-stops), hsl(var(--background)) 99%);
+  --fade-stops: #468465 82%, #9bc4ab 89%, #dce8dc 95%;
+}
+[data-theme="dark"] .hero-field::before {
+  --fade-stops: #1a382b 87%;
+}
+/* React Bits Aurora-inspired light, composited separately from the fixed stops. */
+.hero-field::after {
+  background: radial-gradient(ellipse 40% 32% at 65% 54%, #52d58b55, transparent),
+    radial-gradient(ellipse 25% 21% at 38% 48%, #23a66a24, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-field::after { animation: aurora-drift 10s ease-in-out infinite alternate; }
+  @keyframes aurora-drift {
+    from { transform: translate(-62%, -4%); opacity: .48; }
+    to { transform: translate(-37%, 4%); opacity: 1; }
+  }
+}
+.personal #projects { border-top: 0; }
 .personal nav { gap: clamp(14px, 3vw, 34px); font-size: 14px; font-weight: 500; }
 .personal nav :is(a, button) { min-height: 40px; }
 .personal nav button { padding: 8px; }
@@ -71,7 +123,7 @@ body:has(.personal) {
   position: relative;
 }
 .personal .availability { font-size: 14px; color: var(--muted); }
-.availability span { width: 8px; height: 8px; border-radius: 50%; background: #38855b; }
+.availability span { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 .personal h1, .personal h2 {
   font-family: Georgia, "Times New Roman", serif;
   line-height: 1.09;
@@ -93,7 +145,7 @@ body:has(.personal) {
   padding: 12px;
   box-shadow: 0 1px 5px #291f171a, 0 16px 28px #291f1717;
   transform: rotate(3deg);
-  transition: transform .35s;
+  transition: transform var(--duration-fast) var(--ease-smooth-out);
 }
 .personal .photo::before {
   content: "";
@@ -112,18 +164,19 @@ body:has(.personal) {
 .personal .hero-voice-label strong { font-weight: 500; }
 .personal .hero-voice-transcript { margin: 0 0 0 46px; }
 .personal .hero-voice-transcript summary { padding: 0; }
+.personal .hero-voice-transcript p { background: #051b14ad; color: var(--ink); }
 .personal main > section, .personal footer { border-top: var(--rule); padding: 52px 0; }
 .work-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
 .personal article > a { display: block; width: 100%; }
 .spotlight { position: relative; border-radius: 12px; overflow: hidden; border: var(--rule); }
-.spotlight img { aspect-ratio: 16/10; width: 100%; object-fit: cover; object-position: top; transition: transform .4s; }
+.spotlight img { aspect-ratio: 16/10; width: 100%; object-fit: cover; object-position: top; transition: transform var(--duration-fast) var(--ease-smooth-out); }
 .spotlight::after {
   content: "";
   position: absolute;
   inset: 0;
   background: radial-gradient(135px circle at var(--spot-x) var(--spot-y), #ffffff38, transparent);
   opacity: 0;
-  transition: opacity .2s;
+  transition: opacity var(--duration-quick);
   pointer-events: none;
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
@@ -167,9 +220,9 @@ body:has(.personal) {
 .personal #skills details { border: none; padding: 4px 0; }
 #skills summary { width: fit-content; margin: auto; color: var(--accent); padding: 8px 14px; }
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
-  .skill-row li { transition: transform .2s, box-shadow .2s; }
+  .skill-row li { transition: transform var(--duration-quick), box-shadow var(--duration-quick); }
   .personal .skill-row li:hover { transform: translate(3px, 4px); box-shadow: 1px 1px var(--accent); }
-  .internship:hover path { animation: draw-wave 1.2s ease-out; stroke-dasharray: 450; }
+  .internship:hover path { animation: draw-wave 500ms ease-out; stroke-dasharray: 450; }
   @keyframes draw-wave { from { stroke-dashoffset: 450; } }
 }
 .flow-education article { display: grid; grid-template-columns: 1fr 3fr auto; gap: 14px; align-items: center; margin-top: 20px; }
@@ -178,8 +231,6 @@ body:has(.personal) {
 .flow-certificates small { display: block; color: var(--muted); }
 .flow-certificates a { margin: 10px 0; }
 .flow-credential-action { font-size: 13px; color: var(--accent); }
-.personal .flow-contribution-panel { padding: 0; border: 0; }
-.personal .flow-calendar-total strong { font: inherit; font-weight: 600; }
 .contact-details { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; }
 .personal footer h2 { font-size: clamp(46px, 6vw, 76px); margin-bottom: 12px; }
 .contact-details em { color: var(--accent); }
@@ -219,7 +270,7 @@ body:has(.personal) {
 }
 .signature:focus-visible::before { opacity: 1; --x: 50%; --y: 50%; }
 @media (prefers-reduced-motion: no-preference) {
-  .signature::before { transition: opacity .24s; }
+  .signature::before { transition: opacity var(--duration-fast); }
 }
 .personal .credits { padding-top: 18px; border-top: var(--rule); border-bottom: 0; color: var(--muted); font-size: 13px; }
 .personal #views { margin-left: auto; margin-right: 24px; }
@@ -264,4 +315,34 @@ body:has(.personal) {
 }
 @media (max-width: 800px) {
   .intro::before { inset: 48% 0 0; }
+}
+
+.theme-swap { display: grid; }
+.theme-swap svg { grid-area: 1 / 1; }
+[data-theme="dark"] .theme-swap svg:last-child,
+html:not([data-theme="dark"]) .theme-swap svg:first-child { opacity: 0; transform: rotate(-40deg) scale(.6); }
+
+/* Short Transitions.dev reveals. All content remains interactive during entry. */
+@media (prefers-reduced-motion: no-preference) {
+  .theme-swap svg { transition: opacity var(--duration-quick), transform var(--duration-fast) ease-in-out; }
+  .personal h1 > * { display: inline-block; animation: ink-in var(--duration-medium) var(--ease-smooth-out) backwards; }
+  .personal h1 em { animation-delay: var(--duration-stagger); }
+  .intro .lead, .reveal-in { animation: ink-in var(--duration-fast) var(--ease-smooth-out) backwards; }
+  .intro .lead { animation-delay: calc(2 * var(--duration-stagger)); }
+  .photo { animation: print-in var(--duration-medium) var(--ease-smooth-out); }
+  .photo::after {
+    content: "";
+    position: absolute;
+    inset: 12px 12px auto;
+    aspect-ratio: 1;
+    pointer-events: none;
+    background: radial-gradient(circle, #e7fff0 1px, transparent 1.5px) 0 0 / 5px 5px;
+    animation: develop var(--duration-medium) ease-out forwards;
+  }
+  .personal details[open] > :not(summary) { animation: ink-in var(--duration-fast) var(--ease-smooth-out); }
+  .personal a svg:not(.signature svg) { transition: translate var(--duration-quick); }
+  .personal a:hover .lucide-arrow-up-right { translate: 2px -2px; }
+  @keyframes ink-in { from { opacity: .35; transform: translateY(8px); } }
+  @keyframes print-in { from { transform: translateY(10px) rotate(-1deg) scale(.98); } }
+  @keyframes develop { from { opacity: .75; } to { opacity: 0; visibility: hidden; } }
 }

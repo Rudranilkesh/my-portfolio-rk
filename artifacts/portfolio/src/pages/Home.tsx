@@ -66,12 +66,14 @@ export default function Home() {
           <a href="#contact">Contact</a>
           <a className="resume-link" href={resumeUrl} target="_blank" rel="noreferrer">Résumé <ArrowUpRight /></a>
           <button onClick={toggle} aria-label={theme === "dark" ? "Use light theme" : "Use dark theme"}>
-            {theme === "dark" ? <Sun /> : <Moon />}
+            <span className="theme-swap" aria-hidden="true"><Sun /><Moon /></span>
           </button>
         </nav>
       </header>
       <main id="main-content">
-        <Hero />
+        <div className="hero-field">
+          <Hero />
+        </div>
         <Projects />
         <Experience />
         <section id="about">

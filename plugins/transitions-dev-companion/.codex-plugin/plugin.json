@@ -1,0 +1,14 @@
+{
+  "name": "transitions-dev-companion",
+  "version": "1.0.0",
+  "description": "Use the installed Transitions.dev skills to build and verify UI motion.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Transitions.dev Companion",
+    "shortDescription": "Apply and refine UI transitions.",
+    "category": "Developer Tools",
+    "defaultPrompt": [
+      "Use Transitions.dev Companion to refine this interaction and verify reduced motion."
+    ]
+  }
+}

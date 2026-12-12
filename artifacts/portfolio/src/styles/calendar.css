@@ -1,50 +1,57 @@
 .flow-contribution-panel {
-  --calendar-0: color-mix(in srgb, hsl(var(--foreground)) 9%, hsl(var(--card)));
-  --calendar-1: color-mix(in srgb, hsl(var(--secondary)) 32%, hsl(var(--card)));
-  --calendar-2: color-mix(in srgb, hsl(var(--secondary)) 58%, hsl(var(--card)));
+  --calendar-0: hsl(var(--primary) / .09);
+  --calendar-1: hsl(var(--secondary) / .32);
+  --calendar-2: hsl(var(--secondary) / .58);
   --calendar-3: hsl(var(--secondary));
   --calendar-4: hsl(var(--primary));
   min-width: 0;
-  align-self: center;
-  padding: clamp(12px, 2vw, 24px);
-  border: 1px solid var(--flow-line);
-  border-top: 2px solid hsl(var(--secondary));
-  background: hsl(var(--card));
+  background: transparent;
 }
-.flow-contribution-panel h4 { font-size: 20px; font-weight: 650; }
-.flow-calendar-total { color: hsl(var(--muted-foreground)); }
+.calendar-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  margin-bottom: 12px;
+}
+.personal .calendar-heading h2 { margin: 0; }
+.calendar-heading em, .calendar-heading a { color: var(--accent); }
+.flow-calendar-total { color: var(--muted); font-size: 15px; }
 .flow-calendar-total strong {
   color: hsl(var(--primary));
-  font: 700 clamp(26px, 4vw, 42px)/1.25 var(--font-mono);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 .flow-calendar-scroll {
   overflow-x: auto;
   margin-block: 12px;
   padding-block: 6px 12px;
-  scrollbar-color: hsl(var(--secondary)) hsl(var(--card));
+  scrollbar-color: hsl(var(--secondary)) transparent;
+  scrollbar-width: thin;
 }
 .flow-calendar-grid {
   display: grid;
-  gap: 2px;
+  gap: 3px;
   grid-template-rows: 20px repeat(7, auto);
   align-items: center;
   padding-inline-end: 5px;
 }
 .flow-calendar-month, .flow-calendar-weekday {
   color: hsl(var(--muted-foreground));
-  font: 10px var(--font-mono);
+  font: 11px var(--font-mono);
 }
 .flow-calendar-month { grid-row: 1; }
 .flow-calendar-weekday { grid-column: 1; }
 .flow-calendar-cell, .flow-calendar-legend i {
   background: var(--calendar-cell, var(--calendar-0));
-  border: 1px solid hsl(var(--foreground) / .12);
-  border-radius: 2px;
+  border: 1px solid transparent;
+  border-radius: 3px;
   aspect-ratio: 1;
 }
 .flow-calendar-cell { min-width: 0; }
 .flow-calendar-cell:is(:hover, [aria-pressed="true"]) { border-color: hsl(var(--foreground)); }
-.portfolio-flow .flow-calendar-cell:focus-visible {
+.personal .flow-calendar-cell:focus-visible {
   outline-width: 2px;
   outline-offset: 1px;
   z-index: 1;
@@ -69,10 +76,33 @@
   align-items: center;
   gap: 8px;
   min-height: 44px;
-  margin-top: 8px;
   font-size: 14px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  font-weight: 500;
+}
+.flow-calendar-source:hover { text-decoration: underline; text-underline-offset: 4px; }
+.flow-contribution-panel .flow-data-state { min-height: 210px; padding-block: 24px; }
+
+/* Transitions.dev panel reveal applied to the viewport, including on narrow screens
+   where the calendar starts scrolled to the most recent week. */
+@media (prefers-reduced-motion: no-preference) {
+  .flow-calendar-scroll {
+    animation: calendar-enter var(--duration-medium) var(--ease-smooth-out) backwards;
+  }
+  @keyframes calendar-enter {
+    from { opacity: .35; transform: translateY(8px); clip-path: inset(0 96% 0 0); }
+    to { opacity: 1; transform: none; clip-path: inset(0); }
+  }
+  @supports (animation-timeline: view()) {
+    .flow-calendar-scroll {
+      animation-timeline: view();
+      animation-range: entry 0% entry 90%;
+      animation-duration: auto;
+      animation-timing-function: ease-out;
+    }
+  }
+  .flow-calendar-scroll:is(:focus-within, :active) { animation: none; }
+  .flow-calendar-cell { transition: scale var(--duration-quick) var(--ease-smooth-out); }
+  .flow-calendar-cell:is(:hover, :focus-visible) { scale: 1.1; }
 }
 @media (max-width: 767px) {
   .flow-calendar-grid { --calendar-cell-size: 18px; gap: 4px; }
