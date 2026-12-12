@@ -113,7 +113,7 @@ export default function ContributionCalendar({ enabled }: { enabled: boolean }) 
 
   return (
     <div className="flow-contribution-panel">
-      <h4>GitHub contributions</h4>
+      <h2>GitHub contributions</h2>
       {query.data ? (
         <>
           <p className="flow-calendar-total"><strong>{query.data.total.toLocaleString()}</strong> in the last year</p>
