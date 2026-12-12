@@ -41,6 +41,15 @@ body:has(.personal) {
 }
 .personal a { width: fit-content; }
 .personal :is(button,summary) { cursor: pointer; }
+/* Keep the same precise tip as the sprout blooms over a control. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  body:has(.personal) { cursor: url("./sprout.svg") 2 2, default; }
+  .personal, .personal * { cursor: inherit; }
+  .personal :is(a[href], button:enabled, summary) {
+    cursor: url("./bloom.svg") 2 2, pointer;
+  }
+  .personal button:disabled { cursor: inherit; }
+}
 .personal :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .personal :is(a,summary,button):hover { color: var(--accent); }
 .personal :is(a,nav button) svg { width: 17px; height: 17px; }
