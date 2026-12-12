@@ -15,14 +15,13 @@ const transcript =
   "Hi, I’m Rudranil Kesh, a B.C.A. student at Doctor B. C. Roy Academy of Professional Courses. I interned at Ramakrishna Mission Vidyamandira in Belur, where I helped build an Android app with React Native. I recently built SocialSync AI and a URL shortener. I’m interested in backend engineering and building AI tools that make everyday work easier. Thanks for stopping by!";
 const flatLine = "M0 25H280";
 
-export default function HeroVoiceIntro({ ready }: { ready: boolean }) {
+export default function HeroVoiceIntro() {
   const waveId = useId();
   const audio = useRef<HTMLAudioElement>(null);
   const wave = useRef<SVGPathElement>(null);
   const context = useRef<AudioContext | null>(null);
   const analyser = useRef<AnalyserNode | null>(null);
   const speech = useRef<SpeechSynthesisUtterance | null>(null);
-  const interacted = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
@@ -41,11 +40,6 @@ export default function HeroVoiceIntro({ ready }: { ready: boolean }) {
       if (context.current) void context.current.close().catch(() => {});
     };
   }, []);
-
-  useEffect(() => {
-    if (ready && !interacted.current)
-      void audio.current?.play().catch(() => {});
-  }, [ready]);
 
   useEffect(() => {
     const path = wave.current;
@@ -98,7 +92,6 @@ export default function HeroVoiceIntro({ ready }: { ready: boolean }) {
   }, [playing]);
 
   async function toggle() {
-    interacted.current = true;
     setError("");
     const element = audio.current;
     if (element) {
