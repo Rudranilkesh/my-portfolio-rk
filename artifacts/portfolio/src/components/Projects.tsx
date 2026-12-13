@@ -4,27 +4,45 @@ import { projects } from "@/data/portfolio";
 import AnimatedContent from "./ui/AnimatedContent";
 import SpotlightCard from "./ui/SpotlightCard";
 
-const LinkDemo = lazy(() => import("./link-demo"));
+const demos = [
+  {
+    title: "SocialSync AI",
+    description: "Simulation of linking LinkedIn, drafting with AI and publishing on schedule.",
+    Demo: lazy(() => import("./link-demo/SocialDemo")),
+  },
+  {
+    title: "URL Shortener",
+    description: "Demo only. The link is shortened and copied in the animation.",
+    Demo: lazy(() => import("./link-demo")),
+  },
+];
 
 function Walkthrough() {
   const dialog = useRef<HTMLDialogElement>(null);
   const [take, setTake] = useState(0);
+  const [active, setActive] = useState(demos[0]);
+  const { Demo, title, description } = active;
   return (
     <>
-      <button type="button" className="watch-link" aria-haspopup="dialog" onClick={() => {
-        setTake(1);
-        dialog.current?.showModal();
-      }}><Play size={15} fill="currentColor" /> Watch URL Shortener</button>
+      <div className="work-demos">
+        {demos.map(demo => (
+          <button key={demo.title} type="button" className="watch-link" aria-haspopup="dialog" onClick={() => {
+            setActive(demo);
+            setTake(1);
+            dialog.current?.showModal();
+          }}><Play size={15} fill="currentColor" /> Watch {demo.title}</button>
+        ))}
+      </div>
       <dialog ref={dialog} className="link-theater" aria-labelledby="demo-title" onClose={() => setTake(0)}>
         <div className="demo-bar">
-          <strong id="demo-title">URL Shortener</strong>
+          <strong id="demo-title">{title}</strong>
           <button type="button" aria-label="Close demo" onClick={() => dialog.current?.close()}><X size={20}/></button>
         </div>
         <div className="demo-frame" aria-hidden="true">
-          {take > 0 && <Suspense fallback={<span>Loading demo…</span>}><LinkDemo key={take} /></Suspense>}
+          {take > 0 && <Suspense fallback={<span>Loading demo…</span>}><Demo key={take} /></Suspense>}
         </div>
         <div className="demo-bar">
-          <p>Demo only. The link is shortened and copied in the animation.</p>
+          <p>{description}</p>
           <button type="button" className="demo-replay" onClick={() => setTake(n => n + 1)}><RotateCcw size={15}/> Replay</button>
         </div>
       </dialog>

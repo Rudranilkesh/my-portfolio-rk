@@ -1,4 +1,12 @@
-# URL Shortener walkthrough
+# Portfolio walkthroughs
+
+## SocialSync AI
+
+The URL Shortener scene provided the starting frame and cursor. The new scene simulates LinkedIn authorization, an AI draft, time selection and automatic publishing. The phone layout has its own header. No credentials, API requests or live posts are involved.
+
+Reviewed desktop and phone sequences and the final reduced-motion poster. Fixed a shifting clock icon, softened scene changes and adjusted phone framing. Stageshow passed both layout gates, with gaps in motion sampling. Tested Replay, Escape and switching demos at 1060px and 375px in the production build.
+
+## URL Shortener
 
 Adapted the Stageshow form-error example into one portfolio link, a shortening action and a copy confirmation. The sample output is illustrative. No network or clipboard access is needed.
 

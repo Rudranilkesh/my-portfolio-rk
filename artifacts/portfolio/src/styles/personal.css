@@ -112,6 +112,8 @@ body:has(.personal) {
 .work-heading, .demo-bar { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
 .work-heading { flex-wrap: wrap; margin-bottom: 32px; }
 .personal .work-heading h2 { margin: 0; }
+.work-demos { display:flex; flex-wrap:wrap; gap:10px; }
+.demo-bar .demo-replay { flex-shrink:0; }
 .watch-link { color: var(--accent); border: var(--rule); border-radius: 24px; padding: 10px 16px; font-size: 14px; }
 .watch-link:hover { background: hsl(var(--primary) / .09); }
 .link-theater { margin: auto; width: min(560px, 94vw); max-height: 92dvh; border-radius: 18px; background: hsl(var(--background)); color: var(--ink); }
