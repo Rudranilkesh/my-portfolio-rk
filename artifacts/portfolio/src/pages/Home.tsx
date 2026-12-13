@@ -11,6 +11,7 @@ import Skills from "@/components/Skills";
 import Experience from "@/components/Experience";
 import Activity from "@/components/Activity";
 import Journal from "@/components/Journal";
+import CampusWalk from "@/components/CampusWalk";
 import VisitorCounter from "@/components/VisitorCounter";
 import HeroLikeCounter from "@/components/HeroLikeCounter";
 import "@/styles/personal.css";
@@ -105,6 +106,7 @@ export default function Home() {
             </text>
           </svg>
         </a>
+        <CampusWalk />
         <div className="credits">
           <span>© {new Date().getFullYear()} Rudranil Kesh</span>
           <div id="views"><VisitorCounter /><HeroLikeCounter /></div>
