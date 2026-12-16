@@ -31,6 +31,7 @@ const sneaker = new Path2D("M-17 -6 Q-21 4 -20 19 L-19 24 Q1 26 32 24 Q46 23 46 
 const laces = new Path2D("M-19 17 Q16 22 45 15 M10 2 L17 -2 M14 6 L21 2 M18 10 L25 6 M-13 4 Q-7 13 7 14 M-16 5 L-11 12");
 const pocket = new Path2D("M-14 32 L15 30 L16 58 L-12 60 Z M-13 39 L15 37");
 const stride = 128;
+export const cycleLength = stride * 2;
 const hipHeight = 211;
 const floor = 394;
 
@@ -121,7 +122,7 @@ function drawLeg(c: CanvasRenderingContext2D, walker: Walker, t: number, bob: nu
 }
 
 export function drawWalker(c: CanvasRenderingContext2D, walker: Walker, distance: number) {
-  const t = distance / (stride * 2) % 1;
+  const t = distance / cycleLength % 1;
   const bob = 4 * Math.cos(4 * Math.PI * t);
   drawLeg(c, walker, (t + .5) % 1, bob, true);
   drawLeg(c, walker, t, bob, false);

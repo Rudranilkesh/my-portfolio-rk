@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
-import { drawWalker, makeWalkers } from "./campusGait";
+import { cycleLength, drawWalker, makeWalkers } from "./campusGait";
 
 const rows = [
   { scale: .66, speed: .28, direction: 1, opacity: .24, spacing: .34 },
@@ -34,10 +34,37 @@ export default function CampusWalk() {
     let visible = false, disposed = false, loaded = false;
     let width = 0, height = 0, frame = 0, last = 0, distance = 0, rate = 1;
     let portrait: HTMLImageElement, walkers: ReturnType<typeof makeWalkers>;
-    // Composite one complete figure before fading or blurring it. Otherwise
-    // the far knee and the bag show through the trousers at low opacity.
-    const layer = document.createElement("canvas");
-    const sprite = layer.getContext("2d")!;
+    // Only the two faded rows share cached poses. Keep translation continuous
+    // even when hovering, and draw the nearby walkers at the exact stride phase.
+    const poses: HTMLCanvasElement[] = [];
+    const columns = 8, phases = 48, poseWidth = 96, poseHeight = 128;
+    let nextPose = 0;
+    let pen: CanvasRenderingContext2D | undefined;
+    function warmPoses() {
+      const end = performance.now() + 2;
+      if (!pen) {
+        const sheet = document.createElement("canvas");
+        sheet.width = columns * poseWidth;
+        sheet.height = phases / columns * poseHeight;
+        pen = sheet.getContext("2d", { willReadFrequently: true })!;
+      }
+      do {
+        const i = nextPose++;
+        pen.setTransform(poseHeight / 416, 0, 0, poseHeight / 416,
+          i % columns * poseWidth, Math.floor(i / columns) * poseHeight);
+        drawWalker(pen, walkers[poses.length], i * cycleLength / phases);
+      } while (nextPose < phases && performance.now() < end);
+      if (nextPose === phases) {
+        poses.push(pen.canvas);
+        pen = undefined;
+        nextPose = 0;
+      }
+    }
+    // Fade the whole passerby as a unit so their legs stay behind their coat.
+    const passerby = document.createElement("canvas");
+    passerby.width = 312;
+    passerby.height = 416;
+    const foreground = passerby.getContext("2d", { willReadFrequently: true })!;
 
     function paint(c: CanvasRenderingContext2D) {
       const size = height * .9;
@@ -58,29 +85,25 @@ export default function CampusWalk() {
         for (let i = -1; i <= count + 1; i++) {
           const x = (i + offset - start) * spacing;
           if (x < -h / 2 || x > width + h / 2) continue;
-          const id = ((i - start + index * 3) % 8 + 8) % 8;
-          c.save();
-          c.translate(row.direction > 0 ? x : width - x, height * .56 - h * .53);
-          c.scale(row.direction, 1);
+          const id = ((i - start + index * 3) % walkers.length + walkers.length) % walkers.length;
+          const y = height * .56 - h * .53;
           const progress = travel * 416 / row.scale + id * 73;
           const walker = walkers[front ? 4 : id];
-          const composite = front || row.opacity < .9;
-          if (composite) {
-            sprite.clearRect(0, 0, 312, 416);
-            drawWalker(sprite, walker, progress);
-          }
+          c.save();
+          c.translate(row.direction > 0 ? x : width - x, y);
+          c.scale(row.direction * h / 416, h / 416);
+          c.translate(-156, 0);
           if (front) {
-            // Keep the portrait clear even if the viewer slows a passerby mid-crossing.
             const clearance = Math.min(1, Math.abs(x - width / 2) / h / .6);
-            c.globalAlpha *= (clearance + (1 - clearance) * rate * .72) / 6;
-            for (let sample = -4; sample <= 4; sample++) {
-              c.drawImage(layer, h * (-.375 + sample * .014 * rate), 0, .75 * h, h);
-            }
-          } else if (composite) {
-            c.drawImage(layer, -.375 * h, 0, .75 * h, h);
+            c.globalAlpha *= clearance + (1 - clearance) * rate * .55;
+            foreground.clearRect(0, 0, 312, 416);
+            drawWalker(foreground, walker, progress);
+            c.drawImage(passerby, 0, 0);
+          } else if (index < 2 && poses[id]) {
+            const phase = Math.round(progress * phases / cycleLength) % phases;
+            c.drawImage(poses[id], phase % columns * poseWidth, Math.floor(phase / columns) * poseHeight,
+              poseWidth, poseHeight, 0, 0, 312, 416);
           } else {
-            c.scale(h / 416, h / 416);
-            c.translate(-156, 0);
             drawWalker(c, walker, progress);
           }
           c.restore();
@@ -90,9 +113,11 @@ export default function CampusWalk() {
     }
 
     function tick(now: number) {
+      if (disposed || !visible || document.hidden || pause.current || reduced.matches) return;
+      if (poses.length < walkers.length) warmPoses();
       const dt = Math.max(0, Math.min((now - last) / 1000, .05));
       last = now;
-      rate += ((slow.current ? .07 : 1) - rate) * (1 - Math.exp(-7 * dt));
+      rate += ((slow.current ? .07 : 1) - rate) * (1 - Math.exp(-16 * dt));
       distance += dt * rate;
       paint(ctx!);
       frame = requestAnimationFrame(tick);
@@ -112,10 +137,6 @@ export default function CampusWalk() {
       el.width = Math.round(width * scale);
       el.height = Math.round(height * scale);
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      const spriteHeight = Math.min(416, Math.ceil(height * .7 * scale / 4) * 4);
-      layer.width = spriteHeight * .75;
-      layer.height = spriteHeight;
-      sprite.setTransform(spriteHeight / 416, 0, 0, spriteHeight / 416, 0, 0);
       update();
     });
     const view = new IntersectionObserver(([entry]) => {
