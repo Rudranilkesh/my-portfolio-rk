@@ -1,0 +1,107 @@
+/* Clip the light beyond the viewport without adding a scroll container. */
+#root:has(.personal) { overflow-x: clip; }
+
+/* The fade follows the height of the intro, including an open transcript. */
+.hero-field::before,
+.hero-field::after,
+.intro::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  top: -120px;
+  bottom: 0;
+}
+.hero-field::before {
+  --mist: #438365 82%, #96c5ac 89%, #e3efe4 96%;
+  background:
+    radial-gradient(ellipse 44% 53% at 77% 45%, #4fb88288, transparent 93%),
+    radial-gradient(ellipse 70% 65% at 12% 21%, #061a16b3, transparent),
+    radial-gradient(ellipse 163% 100% at 47% 0%,
+      #04120f 8%, #09271f 34%, #0c392b 56%, #17503a 74%,
+      var(--mist), hsl(var(--background)) 100%);
+}
+[data-theme="dark"] .hero-field::before {
+  --mist: #1d4232 83%, #1a2923 93%;
+}
+
+/* Soft bands of light. Move the painted layers without animating a blur filter. */
+.hero-field::after {
+  background:
+    radial-gradient(ellipse 86% 82% at 24% -6%, transparent 69%,
+      #64efb00c 80%, #84ffbd33 91%, #c2ffd645 95%, #69eaa638 96%, #57da9520 99%, transparent 110%),
+    radial-gradient(ellipse 58% 45% at 92% 38%, #b8eb8042, transparent 82%);
+  mask-image: radial-gradient(ellipse 59% 51% at 81% 44%, black 29%, transparent 100%);
+}
+.intro::after {
+  background: radial-gradient(ellipse 103% 86% at 103% 114%, transparent 72%,
+    #4effa213 85%, #89f5bf40 94%, #e3ffba55 97%, #a2f8b725 98%, transparent 106%);
+  mask-image: radial-gradient(ellipse 49% 48% at 82% 57%, black 22%, transparent);
+}
+@media (max-width: 800px) {
+  .hero-field::before {
+    background:
+      radial-gradient(ellipse 84% 32% at 70% 69%, #50bc8699, transparent),
+      radial-gradient(ellipse 172% 100% at 48% 0%, #041410 5%, #0a3126 42%,
+        #145339 74%, var(--mist), hsl(var(--background)) 100%);
+  }
+  .hero-field::after, .intro::after {
+    mask-image: radial-gradient(ellipse 82% 33% at 72% 69%, black 22%, transparent);
+  }
+}
+
+/* A wash at alternating page edges, fading to paper between sections. */
+.personal main > section, .personal footer { position: relative; }
+.personal main > section::before, .personal footer::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -2;
+  inset: -12% auto -12% 50%;
+  width: 100vw;
+  translate: -50% 0;
+  background:
+    radial-gradient(ellipse 53% 48% at 98% 48%, hsl(152 54% 57% / .14), transparent),
+    radial-gradient(ellipse 44% 42% at 8% 56%, hsl(76 50% 63% / .09), transparent);
+}
+.personal main > section:nth-of-type(even)::before { scale: -1 1; }
+.personal footer::before { bottom: 0; }
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports (animation-timeline: view()) {
+    .personal main > section::before {
+      animation: wash-flow linear both;
+      animation-timeline: view();
+    }
+    @keyframes wash-flow {
+      from { transform: translateY(-10%); opacity: .5; }
+      50% { opacity: 1; }
+      to { transform: translateY(10%); opacity: .5; }
+    }
+  }
+  .hero-field::after { animation: light-flow 12s ease-in-out infinite alternate; }
+  .intro::after { animation: light-flow 16s -5s ease-in-out infinite alternate-reverse; }
+  @keyframes light-flow {
+    from { transform: scale(1.12) translate(-3%, 3%); opacity: .7; }
+    to { transform: scale(1.12) translate(3%, -3%); opacity: 1; }
+  }
+  .personal::after {
+    content: "";
+    pointer-events: none;
+    position: fixed;
+    z-index: -1;
+    inset: 0 auto auto 0;
+    width: clamp(300px, 38vw, 560px);
+    aspect-ratio: 1;
+    background:
+      radial-gradient(ellipse 29% 31% at 53% 48%, #fff3b314, transparent),
+      radial-gradient(ellipse closest-side, #59d29d21, #65e1a912 54%, transparent);
+    opacity: 0;
+    transform: translate3d(calc(var(--light-x, 50vw) - 50%), calc(var(--light-y, 50vh) - 50%), 0);
+    transition: opacity 650ms ease-out, transform 240ms cubic-bezier(.22, .68, .24, 1);
+  }
+  .personal[data-lit]::after { opacity: 1; transition-duration: 150ms, 240ms; }
+}
