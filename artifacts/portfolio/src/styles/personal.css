@@ -1,5 +1,6 @@
 @import "./calendar.css";
 @import "./daylight.css";
+@import "./projects.css";
 
 html { scroll-padding-top: 28px; }
 @media (prefers-reduced-motion: no-preference) {
@@ -82,10 +83,7 @@ body:has(.personal) {
 .work-heading, .demo-bar { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
 .work-heading { flex-wrap: wrap; margin-bottom: 32px; }
 .personal .work-heading h2 { margin: 0; }
-.work-demos { display:flex; flex-wrap:wrap; gap:10px; }
 .demo-bar .demo-replay { flex-shrink:0; }
-.watch-link { color: var(--accent); border: var(--rule); border-radius: 24px; padding: 10px 16px; font-size: 14px; }
-.watch-link:hover { background: hsl(var(--primary) / .09); }
 .link-theater { margin: auto; width: min(560px, 94vw); max-height: 92dvh; border-radius: 18px; background: hsl(var(--background)); color: var(--ink); }
 .link-theater::backdrop { background: #031912b8; }
 body:has(.link-theater[open]) { overflow: hidden; }
@@ -152,8 +150,6 @@ body:has(.link-theater[open]) { overflow: hidden; }
 .personal .hero-voice-transcript summary { padding: 0; }
 .personal .hero-voice-transcript p { background: #051b14ad; color: var(--ink); }
 .personal main > section, .personal footer { border-top: var(--rule); padding: 52px 0; }
-.work-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px; }
-.personal article > a { display: block; width: 100%; }
 .spotlight { position: relative; border-radius: 12px; overflow: hidden; border: var(--rule); }
 .spotlight img { aspect-ratio: 16/10; width: 100%; object-fit: cover; object-position: top; transition: transform var(--duration-fast) var(--ease-smooth-out); }
 .spotlight::after {
@@ -171,10 +167,7 @@ body:has(.link-theater[open]) { overflow: hidden; }
   .personal .photo:hover { transform: rotate(0deg); }
 }
 .personal h3 { font-weight: 600; font-size: 18px; letter-spacing: -.04em; margin: 16px 0 8px; }
-.work-grid h3 { display: flex; justify-content: space-between; align-items: center; font-size: 21px; }
 .personal :is(article p, details p, li) { color: var(--muted); font-size: 15px; }
-.work-grid details { margin: 14px 0; font-size: 14px; }
-.work-grid ul { padding-left: 20px; list-style: disc; }
 .personal .project-links { gap: 20px; font-size: 14px; font-weight: 600; }
 .personal .project-links a:hover, .personal nav a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .about-copy { max-width: 68ch; font-size: 18px; margin-bottom: 34px; }
@@ -314,7 +307,7 @@ body:has(.link-theater[open]) { overflow: hidden; }
   .personal header { padding: 14px 0; }
   .personal .initials { font-size: 24px; }
   .personal nav { font-size: 13px; gap: 14px; }
-  .personal .work-grid, .internship { grid-template-columns: 1fr; gap: 24px; }
+  .internship { grid-template-columns: 1fr; gap: 24px; }
   .personal .experience-link { display: none; }
   .ink-wave { width: 200px; }
   #skills { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
