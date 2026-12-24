@@ -41,7 +41,7 @@ function ContactDetails() {
             {message === "Email copied" ? <Check size={17} /> : <Copy size={17} />}
           </button>
         </div>
-        <span role="status">{message}</span>
+        <span role="status" data-error={!!message && message !== "Email copied"}>{message}</span>
         <nav aria-label="Social profiles">
           {socials.map(({ label, href }) => {
             const Icon = icons[label];
@@ -57,6 +57,7 @@ export default function Home() {
   const { theme, toggle } = useTheme();
   return (
     <div className="personal" id="hero">
+      <div className="page-light" aria-hidden="true" />
       <a className="skip" href="#main-content">Skip to content</a>
       <header>
         <a className="initials" aria-label="Rudranil Kesh, home" href="#hero">RK<span>.</span></a>

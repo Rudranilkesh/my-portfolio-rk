@@ -9,7 +9,7 @@ export function projectMotion(root: HTMLElement, select: (index: number) => void
   const rows = Array.from(root.querySelectorAll<HTMLElement>(".work-copy"));
   const art = Array.from(root.querySelectorAll<HTMLElement>(".work-art"));
   const prints = root.querySelectorAll(".work-print");
-  const washes = art.map(item => item.querySelectorAll(".work-wash, .work-etching"));
+  const washes = root.querySelectorAll(".work-wash");
 
   media.add({
     desktop: "(min-width: 801px) and (min-height: 560px)",
@@ -61,9 +61,16 @@ export function projectMotion(root: HTMLElement, select: (index: number) => void
     }
 
     // Native details and the hero transcript can change all later scroll positions.
-    const observer = new ResizeObserver(() => ScrollTrigger.refresh());
-    observer.observe(root.parentElement!);
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => ScrollTrigger.refresh());
+    });
+    observer.observe(list);
+    const hero = root.previousElementSibling;
+    if (hero) observer.observe(hero);
     return () => {
+      cancelAnimationFrame(frame);
       observer.disconnect();
       root.removeAttribute("data-stack");
     };

@@ -35,7 +35,7 @@ async function readResponse(response: Response): Promise<LikeState> {
 export default function HeroLikeCounter() {
   const [state, setState] = useState<LikeState>({ liked: false, count: 0 });
   const [status, setStatus] = useState<
-    "loading" | "ready" | "saving" | "error"
+    "loading" | "ready" | "saving" | "error" | "save-error"
   >("loading");
   const [message, setMessage] = useState("");
   const identity = useRef("");
@@ -91,7 +91,7 @@ export default function HeroLikeCounter() {
     } catch {
       if (mounted.current) {
         setState(previous);
-        setStatus("ready");
+      setStatus("save-error");
         setMessage("Couldn’t save. Please try again.");
       }
     } finally {
@@ -104,18 +104,18 @@ export default function HeroLikeCounter() {
         liked={state.liked}
         count={state.count}
         onChange={(liked) => void save(liked)}
-        showCount={status === "ready" || status === "saving"}
-        disabled={status !== "ready"}
+        showCount={status !== "loading" && status !== "error"}
+        disabled={status !== "ready" && status !== "save-error"}
         size={22}
         corner={2}
-        likedColor="#ff4d6d"
+        likedColor="var(--rose)"
         idleColor="hsl(var(--muted-foreground))"
-        pillColor="hsl(var(--card))"
+        pillColor="transparent"
         textColor="hsl(var(--foreground))"
         label="Like this portfolio"
         className="hero-pulse-heart"
       />
-      <span className="sr-only" role="status">
+      <span className={status === "save-error" ? "status-error" : "sr-only"} role="status">
         {status === "loading"
           ? "CONNECTING…"
           : status === "saving"
@@ -130,7 +130,7 @@ export default function HeroLikeCounter() {
           aria-label="Retry loading likes"
           title="Likes unavailable. Retry"
         >
-          ↻
+          Retry likes
         </button>
       )}
     </div>

@@ -65,7 +65,7 @@ export default function VisitorCounter() {
           aria-label="Retry loading page views"
           title="Views unavailable. Retry"
         >
-          <Eye aria-hidden="true" /> {value}
+          <Eye aria-hidden="true" /> Retry views
         </button>
       ) : (
         <span role="status" title={label}>

@@ -27,7 +27,6 @@
   -webkit-touch-callout: none;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
-  outline: none;
   transition: transform 160ms var(--ph-ease-out);
 }
 

@@ -14,7 +14,7 @@ function dim() {
 
 function illuminate(event: PointerEvent) {
   if (!motion.matches || !event.isPrimary) return;
-  if (!page?.isConnected) page = document.querySelector<HTMLElement>(".personal");
+  if (!page?.isConnected) page = document.querySelector<HTMLElement>(".page-light");
   if (!page) return;
   x = event.clientX;
   y = event.clientY;

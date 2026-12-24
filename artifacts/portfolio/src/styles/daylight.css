@@ -1,3 +1,7 @@
+/* Keep pointer updates local to the light instead of invalidating descendants. */
+@property --light-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --light-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
 /* Clip the light beyond the viewport without adding a scroll container. */
 #root:has(.personal) { overflow-x: clip; }
 
@@ -16,40 +20,40 @@
   bottom: 0;
 }
 .hero-field::before {
-  --mist: #438365 82%, #96c5ac 89%, #e3efe4 96%;
+  --mist: #225e46 77%, #438365 82%, #96c5ac 89%, #d3e6d9 94%, #eef3e9 97%, #f8f8f2 99%;
   background:
-    radial-gradient(ellipse 44% 53% at 77% 45%, #4fb88288, transparent 93%),
-    radial-gradient(ellipse 70% 65% at 12% 21%, #061a16b3, transparent),
+    radial-gradient(ellipse 44% 53% at 77% 45%, #4fb88288, #4fb88276 22%, #4fb88244 47%, #4fb88212 72%, transparent 93%),
+    radial-gradient(ellipse 70% 65% at 12% 21%, #061a16b3, #061a1699 25%, #061a1659 50%, #061a1619 75%, transparent),
     radial-gradient(ellipse 163% 100% at 47% 0%,
       #04120f 8%, #09271f 34%, #0c392b 56%, #17503a 74%,
       var(--mist), hsl(var(--background)) 100%);
 }
 [data-theme="dark"] .hero-field::before {
-  --mist: #1d4232 83%, #1a2923 93%;
+  --mist: #1b4836 80%, #1b372b 87%, #1a2923 93%, #18201c 97%, #171d1a 99%;
 }
 
 /* Soft bands of light. Move the painted layers without animating a blur filter. */
 .hero-field::after {
   background:
     radial-gradient(ellipse 86% 82% at 24% -6%, transparent 69%,
-      #64efb00c 80%, #84ffbd33 91%, #c2ffd645 95%, #69eaa638 96%, #57da9520 99%, transparent 110%),
-    radial-gradient(ellipse 58% 45% at 92% 38%, #b8eb8042, transparent 82%);
-  mask-image: radial-gradient(ellipse 59% 51% at 81% 44%, black 29%, transparent 100%);
+      #64efb00c 80%, #84ffbd33 91%, #c2ffd641 94%, #a2f8b738 97%, #57da9515 102%, #57da9503 107%, transparent 110%),
+    radial-gradient(ellipse 58% 45% at 92% 38%, #b8eb8042, #b8eb8038 20%, #b8eb8021 41%, #b8eb8009 62%, transparent 82%);
+  mask-image: radial-gradient(ellipse 59% 51% at 81% 44%, var(--soft-mask));
 }
 .intro::after {
   background: radial-gradient(ellipse 103% 86% at 103% 114%, transparent 72%,
-    #4effa213 85%, #89f5bf40 94%, #e3ffba55 97%, #a2f8b725 98%, transparent 106%);
-  mask-image: radial-gradient(ellipse 49% 48% at 82% 57%, black 22%, transparent);
+    #4effa213 85%, #89f5bf40 94%, #e3ffba48 96%, #a2f8b72c 99%, #a2f8b706 103%, transparent 106%);
+  mask-image: radial-gradient(ellipse 49% 48% at 82% 57%, var(--soft-mask));
 }
 @media (max-width: 800px) {
   .hero-field::before {
     background:
-      radial-gradient(ellipse 84% 32% at 70% 69%, #50bc8699, transparent),
+      radial-gradient(ellipse 84% 30% at 70% 69%, #50bc8699, #50bc8682 25%, #50bc864c 50%, #50bc8615 75%, transparent),
       radial-gradient(ellipse 172% 100% at 48% 0%, #041410 5%, #0a3126 42%,
         #145339 74%, var(--mist), hsl(var(--background)) 100%);
   }
   .hero-field::after, .intro::after {
-    mask-image: radial-gradient(ellipse 82% 33% at 72% 69%, black 22%, transparent);
+    mask-image: radial-gradient(ellipse 82% 30% at 72% 69%, var(--soft-mask));
   }
 }
 
@@ -64,8 +68,8 @@
   width: 100vw;
   translate: -50% 0;
   background:
-    radial-gradient(ellipse 53% 48% at 98% 48%, hsl(152 54% 57% / .14), transparent),
-    radial-gradient(ellipse 44% 42% at 8% 56%, hsl(76 50% 63% / .09), transparent);
+    radial-gradient(ellipse 53% 48% at 98% 48%, #55cd9524, #55cd951f 25%, #55cd9512 50%, #55cd9505 75%, transparent),
+    radial-gradient(ellipse 44% 42% at 8% 56%, #b8d16f17, #b8d16f14 25%, #b8d16f0c 50%, #b8d16f03 75%, transparent);
 }
 .personal main > section:nth-of-type(even)::before { scale: -1 1; }
 .personal footer::before { bottom: 0; }
@@ -88,8 +92,7 @@
     from { transform: scale(1.12) translate(-3%, 3%); opacity: .7; }
     to { transform: scale(1.12) translate(3%, -3%); opacity: 1; }
   }
-  .personal::after {
-    content: "";
+  .page-light {
     pointer-events: none;
     position: fixed;
     z-index: -1;
@@ -97,11 +100,11 @@
     width: clamp(300px, 38vw, 560px);
     aspect-ratio: 1;
     background:
-      radial-gradient(ellipse 29% 31% at 53% 48%, #fff3b314, transparent),
-      radial-gradient(ellipse closest-side, #59d29d21, #65e1a912 54%, transparent);
+      radial-gradient(ellipse 29% 31% at 53% 48%, #fff3b314, #fff3b311 25%, #fff3b30a 50%, #fff3b303 75%, transparent),
+      radial-gradient(ellipse closest-side, #59d29d21, #59d29d1d 25%, #65e1a912 50%, #65e1a905 75%, transparent);
     opacity: 0;
-    transform: translate3d(calc(var(--light-x, 50vw) - 50%), calc(var(--light-y, 50vh) - 50%), 0);
+    transform: translate3d(calc(var(--light-x) - 50%), calc(var(--light-y) - 50%), 0);
     transition: opacity 650ms ease-out, transform 240ms cubic-bezier(.22, .68, .24, 1);
   }
-  .personal[data-lit]::after { opacity: 1; transition-duration: 150ms, 240ms; }
+  .page-light[data-lit] { opacity: 1; transition-duration: 150ms, 240ms; }
 }

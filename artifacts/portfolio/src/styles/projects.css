@@ -1,8 +1,6 @@
 #projects {
   --art-height: clamp(350px, 38vw, 448px);
   --art-top: calc((100svh - var(--art-height)) / 2);
-  --work-columns: 56% minmax(0, 1fr);
-  --work-gap: clamp(32px, 5vw, 68px);
 }
 .work-heading em { color: var(--accent); }
 .work-heading nav a { position: relative; color: var(--muted); }
@@ -20,8 +18,8 @@
 
 .work-list article {
   display: grid;
-  grid-template-columns: var(--work-columns);
-  gap: var(--work-gap);
+  grid-template-columns: var(--columns);
+  gap: var(--column-gap);
   align-items: center;
 }
 .work-list article + article { margin-top: 64px; }
@@ -30,6 +28,7 @@
   isolation: isolate;
   overflow: hidden;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   height: var(--art-height);
   border-radius: 22px;
@@ -43,16 +42,16 @@
   pointer-events: none;
 }
 .art-social .work-wash {
-  background: radial-gradient(ellipse at 85% 4%, #f9e8c9, transparent 54%),
-    radial-gradient(ellipse at 16% 100%, #165c4c, transparent 72%), #a2dcac;
+  background: radial-gradient(ellipse at 85% 4%, #f9e8c9, #f9e8c9da 14%, #f9e8c980 27%, #f9e8c925 40%, transparent 54%),
+    radial-gradient(ellipse at 16% 100%, #165c4c, #165c4cda 18%, #165c4c80 36%, #165c4c25 54%, transparent 72%), #a2dcac;
 }
 .art-links .work-wash {
-  background: radial-gradient(ellipse at 80% 100%, #d9ec77, transparent 62%),
-    radial-gradient(ellipse at 20% 40%, #42937d, transparent 65%), #0c433b;
+  background: radial-gradient(ellipse at 80% 100%, #d9ec77, #d9ec77da 16%, #d9ec7780 31%, #d9ec7725 46%, transparent 62%),
+    radial-gradient(ellipse at 20% 40%, #42937d, #42937dda 16%, #42937d80 32%, #42937d25 49%, transparent 65%), #0c433b;
 }
 .art-tasks .work-wash {
-  background: radial-gradient(ellipse at 10% 18%, #ffe19c, transparent 64%),
-    radial-gradient(ellipse at 97% 82%, #389579, transparent 56%), #cfdfa3;
+  background: radial-gradient(ellipse at 10% 18%, #ffe19c, #ffe19cda 16%, #ffe19c80 32%, #ffe19c25 48%, transparent 64%),
+    radial-gradient(ellipse at 97% 82%, #389579, #389579da 14%, #38957980 28%, #38957925 42%, transparent 56%), #cfdfa3;
 }
 .work-etching { stroke: #fffef8a1; stroke-width: .8; }
 .art-links .work-etching { scale: -1 1; }
@@ -61,6 +60,7 @@
   position: relative;
   display: block;
   width: 89%;
+  min-width: 0;
   padding: 0 4px 4px;
   background: #fffef8;
   color: #28443b;
@@ -71,10 +71,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 5.5cqw;
+  min-height: max(26px, 5.5cqw);
   padding: 0 2cqw;
-  font-size: clamp(9px, 2cqw, 12px);
+  font-size: var(--type-small);
+  font-weight: 500;
+  gap: 8px;
 }
+.print-host { display: flex; min-width: 0; white-space: nowrap; line-height: 1.25; }
+.print-host > span { overflow: hidden; text-overflow: ellipsis; }
+.print-bar :is(i, svg) { flex: none; }
 .print-bar i {
   margin: 0 3cqw 0 0;
   width: 1cqw;
@@ -87,12 +92,14 @@
 #projects .print-bar svg { width: 3cqw; height: 3cqw; }
 .work-print .spotlight { border-radius: 3px 3px 9px 9px; border-color: #18392c22; }
 .work-print .spotlight img { display: block; aspect-ratio: 16 / 9; }
+.work-print .spotlight img[hidden] { display: none; }
+.work-print .spotlight:has(img[hidden])::before { content: "Preview unavailable. Open the project ↗"; display: block; padding: 24px; }
 
 /* All prints share the left track. The article text alone determines scroll distance. */
 #projects[data-stack] .work-list {
   display: grid;
-  grid-template-columns: var(--work-columns);
-  gap: clamp(72px, 14svh, 160px) var(--work-gap);
+  grid-template-columns: var(--columns);
+  gap: clamp(72px, 14svh, 160px) var(--column-gap);
 }
 #projects[data-stack] article { display: contents; }
 #projects[data-stack] .work-art {
@@ -110,20 +117,20 @@
 }
 .work-copy { display: flex; flex-direction: column; justify-content: center; }
 #projects h3 {
-  font: 400 clamp(32px, 3.4vw, 44px)/1.12 Georgia, serif;
+  font: 400 var(--type-heading)/1.12 Georgia, serif;
   letter-spacing: -.052em;
   margin: 0 0 16px;
 }
 #projects h3 svg { width: 22px; height: 22px; color: var(--accent); }
-#projects .work-copy > p { font-size: 16px; }
+#projects .work-copy > p { font-size: var(--type-body); }
 #projects .work-copy .work-tech {
   margin: 16px 0 22px;
-  font-size: 13px;
+  font-size: var(--type-small);
   font-weight: 550;
   color: var(--accent);
   white-space: pre-wrap;
 }
-.work-copy details { border-block: var(--rule); font-size: 14px; }
+.work-copy details { border-top: var(--rule); font-size: var(--type-small); }
 .work-copy summary {
   display: flex;
   align-items: center;
@@ -131,12 +138,16 @@
   min-height: 48px;
   list-style: none;
   font-weight: 500;
+  margin-inline: -10px;
+  padding-inline: 10px;
+  border-radius: 8px;
 }
+.work-copy summary:is(:hover, :focus-visible) { background: hsl(var(--primary) / .07); }
 .work-copy summary::-webkit-details-marker { display: none; }
 .work-copy details[open] svg { transform: rotate(45deg); }
 .work-copy ul { padding: 10px 0 16px 20px; list-style: disc; }
 .work-copy li::marker { color: var(--accent); }
-#projects .project-links { flex-wrap: wrap; gap: 6px clamp(12px, 1.6vw, 24px); margin-top: 22px; }
+#projects .project-links { flex-wrap: wrap; gap: 6px clamp(12px, 1.6vw, 24px); margin-top: 12px; }
 .project-links > a { min-height: 44px; }
 #projects .watch-link {
   background: var(--accent);
@@ -156,10 +167,15 @@
   .work-copy { scroll-margin-top: calc(var(--art-height) + 24px); }
   #projects .project-links { column-gap: 16px; }
 }
-@media (max-width: 420px) {
-  #projects .project-links { font-size: 13px; column-gap: 12px; }
-  #projects .watch-link { padding: 0 12px; }
+@media (max-width: 420px), (min-width: 801px) and (max-width: 1090px) {
+  #projects .project-links { column-gap: 10px; }
+  #projects .watch-link { padding: 0 10px; }
   .work-copy .project-links :is(a, button) { gap: 5px; }
+}
+@media (max-width: 355px), (min-width: 801px) and (max-width: 860px) {
+  #projects .project-links a svg { width: 14px; height: 14px; }
+  #projects .project-links { column-gap: 8px; }
+  #projects .watch-link { padding: 0 8px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .work-heading nav a::after, .work-copy summary svg {

@@ -74,16 +74,22 @@ export default function HeroVoiceIntro() {
       );
       frame = requestAnimationFrame(draw);
     };
+    let visible = false;
     const sync = () => {
       cancelAnimationFrame(frame);
       path.setAttribute("d", flatLine);
-      if (!motion.matches && !document.hidden)
+      if (visible && !motion.matches && !document.hidden)
         frame = requestAnimationFrame(draw);
     };
-    sync();
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(path);
     motion.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     return () => {
+      observer.disconnect();
       cancelAnimationFrame(frame);
       motion.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, memo, Suspense, useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Github, Play, Plus, RotateCcw, X } from "lucide-react";
 import { projects, type Project } from "@/data/portfolio";
 import SpotlightCard from "./ui/SpotlightCard";
@@ -45,25 +45,33 @@ function Walkthrough({ project }: { project: Project }) {
   );
 }
 
-function Preview({ project }: { project: Project }) {
+const Preview = memo(function Preview({ project }: { project: Project }) {
+  const host = new URL(project.live).hostname;
+  const suffix = host.indexOf(".");
   return (
     <div className={`work-art art-${project.preview}`}>
-      <div className="work-wash" />
-      <svg className="work-etching" viewBox="0 0 600 450" fill="none" preserveAspectRatio="none" aria-hidden="true">
-        {Array.from({ length: 24 }, (_, i) => (
-          <path key={i} d={`M -30 ${50 + i * 9} C 200 ${260 - i * 16}, 335 ${-150 + i * 5}, 640 ${92 + i * 9}
-            M -30 ${290 + i * 10} C 200 ${250 + i * 13}, 410 ${650 - i * 12}, 640 ${190 + i * 7}`} />
-        ))}
-      </svg>
+      <div className="work-wash">
+        <svg className="work-etching" viewBox="0 0 600 450" fill="none" preserveAspectRatio="none" aria-hidden="true">
+          {Array.from({ length: 24 }, (_, i) => (
+            <path key={i} d={`M -30 ${50 + i * 9} C 200 ${260 - i * 16}, 335 ${-150 + i * 5}, 640 ${92 + i * 9}
+              M -30 ${290 + i * 10} C 200 ${250 + i * 13}, 410 ${650 - i * 12}, 640 ${190 + i * 7}`} />
+          ))}
+        </svg>
+      </div>
       <a className="work-print" href={project.live} target="_blank" rel="noreferrer" tabIndex={-1} aria-label={`Open ${project.title}`}>
-        <span className="print-bar"><i />{new URL(project.live).hostname}<ArrowUpRight /></span>
+        <span className="print-bar">
+          <i />
+          <span className="print-host" title={host}><span>{host.slice(0, suffix)}</span>{host.slice(suffix)}</span>
+          <ArrowUpRight />
+        </span>
         <SpotlightCard>
-          <img src={`/assets/projects/${project.id}.jpg`} alt="" loading="lazy" />
+          <img src={`/assets/projects/${project.id}.jpg`} alt="" loading="lazy" decoding="async" width="1280" height="720"
+            onError={event => { event.currentTarget.hidden = true; }} />
         </SpotlightCard>
       </a>
     </div>
   );
-}
+});
 
 export default function Projects() {
   const section = useRef<HTMLElement>(null);
@@ -76,9 +84,15 @@ export default function Projects() {
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       observer.disconnect();
-      import("./projectMotion").then(({ projectMotion }) => {
+      // Leave each preview in flow until every layer is ready to paint.
+      const images = Array.from(root.querySelectorAll<HTMLImageElement>(".work-print img"));
+      const ready = images.map(image => {
+        image.loading = "eager";
+        return image.decode();
+      });
+      Promise.all([import("./projectMotion"), Promise.allSettled(ready)]).then(([{ projectMotion }]) => {
         if (!cancelled) dispose = projectMotion(root, setCurrent);
-      }).catch(() => { /* Keep the static, inline previews if the motion chunk is unavailable. */ });
+      }).catch(() => { /* Keep inline previews if the motion chunk is unavailable. */ });
     }, { rootMargin: "600px" });
     observer.observe(root);
     return () => {

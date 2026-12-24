@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SiGithub } from "react-icons/si";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 
 const snapshotUrl = "https://raw.githubusercontent.com/Rudranilkesh/Rudranilkesh/main/data/contributions.json";
 const dayMs = 86_400_000;
@@ -30,28 +30,54 @@ async function fetchCalendar(signal: AbortSignal) {
 }
 
 function Calendar({ days }: { days: Day[] }) {
-  const scroll = useRef<HTMLDivElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
   const cells = useRef<Array<HTMLButtonElement | null>>([]);
+  const pendingFocus = useRef<number | null>(null);
+  const [capacity, setCapacity] = useState(10);
   const [selected, setSelected] = useState(days.length - 1);
   const [hovered, setHovered] = useState<number | null>(null);
   const active = Math.min(selected, days.length - 1);
   const offset = new Date(days[0].date).getUTCDay();
   const columns = Math.ceil((offset + days.length) / 7);
+  // Count pages back from the latest week so today always has the full context.
+  const weeks = Math.min(columns, capacity);
+  const activeWeek = Math.floor((offset + active) / 7);
+  const end = columns - Math.floor((columns - 1 - activeWeek) / weeks) * weeks;
+  const start = Math.max(0, end - weeks);
+  const firstDay = Math.max(0, start * 7 - offset);
+  const visible = days.slice(firstDay, end * 7 - offset);
   const months = new Map<number, string>();
-  days.forEach(({ date }, i) => {
+  visible.forEach(({ date }, i) => {
     const day = new Date(date);
     if (i === 0 || day.getUTCDate() === 1) {
-      months.set(Math.floor((i + offset) / 7), monthFormat.format(day));
+      const col = Math.floor((i + firstDay + offset) / 7) - start;
+      if (col === 1) months.delete(0);
+      if (col < weeks - 1) months.set(col, monthFormat.format(day));
     }
   });
-  const lastColumn = Math.floor((offset + days.length - 1) / 7);
   const label = ({ date, count }: Day) =>
     `${dayFormat.format(new Date(date))} · ${count} ${count === 1 ? "contribution" : "contributions"}`;
 
-  useEffect(() => {
-    const node = scroll.current;
-    if (node) node.scrollLeft = node.scrollWidth;
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      const width = entry.contentRect.width;
+      setCapacity(Math.max(4, Math.floor((width - 48) / (width < 760 ? 26 : 17))));
+    });
+    observer.observe(viewport.current!);
+    return () => observer.disconnect();
   }, []);
+
+  useLayoutEffect(() => {
+    if (pendingFocus.current !== null) {
+      cells.current[pendingFocus.current]?.focus();
+      pendingFocus.current = null;
+    }
+  }, [active]);
+
+  function choose(index: number) {
+    setHovered(null);
+    setSelected(index);
+  }
 
   function move(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     const steps: Record<string, number> = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 };
@@ -62,17 +88,26 @@ function Calendar({ days }: { days: Day[] }) {
     else return;
     event.preventDefault();
     next = Math.max(0, Math.min(next, days.length - 1));
-    setHovered(null);
-    cells.current[next]?.focus();
+    if (next === index) return;
+    pendingFocus.current = next;
+    choose(next);
   }
 
   return (
-    <>
-      <div className="flow-calendar-scroll" ref={scroll}>
+    <div ref={viewport}>
+      {weeks < columns && (
+        <div className="calendar-pages">
+          <button aria-label="Earlier weeks" disabled={!start} onClick={() => choose(firstDay - 1)}><ChevronLeft size={18}/></button>
+          <span aria-live="polite">{visible[0].date} – {visible[visible.length - 1].date}</span>
+          <button aria-label="Later weeks" disabled={end === columns}
+            onClick={() => choose(Math.min(days.length - 1, (end + weeks) * 7 - offset - 1))}><ChevronRight size={18}/></button>
+        </div>
+      )}
+      <div className="flow-calendar-scroll">
         <div className="flow-calendar-grid" role="group" aria-label="Daily contributions. Use arrow keys to move between days."
-          style={{ gridTemplateColumns: `2.3rem repeat(${columns}, minmax(var(--calendar-cell-size, 8px), 1fr))` }}
+          style={{ gridTemplateColumns: `2.3rem repeat(${weeks}, minmax(0, 1fr))` }}
           onPointerLeave={() => setHovered(null)}>
-          {[...months].filter(([column]) => column === 0 || lastColumn - column >= 2).map(([column, month]) => (
+          {[...months].map(([column, month]) => (
             <span key={column} className="flow-calendar-month" style={{ gridColumn: column + 2 }} aria-hidden="true">{month}</span>
           ))}
           {weekDays.map((name, row) => (
@@ -80,15 +115,18 @@ function Calendar({ days }: { days: Day[] }) {
               {row % 2 ? name : ""}
             </span>
           ))}
-          {days.map((day, index) => (
-            <button type="button" key={day.date} ref={(node) => { cells.current[index] = node; }}
-              className="flow-calendar-cell" data-level={day.level} aria-label={label(day)}
-              aria-pressed={index === active} tabIndex={index === active ? 0 : -1}
-              style={{ gridColumn: Math.floor((index + offset) / 7) + 2, gridRow: (index + offset) % 7 + 2 }}
-              onFocus={() => setSelected(index)} onClick={() => setSelected(index)}
-              onPointerEnter={() => setHovered(index)} onKeyDown={(event) => move(event, index)}
-            />
-          ))}
+          {visible.map((day, i) => {
+            const index = firstDay + i;
+            return (
+              <button type="button" key={day.date} ref={(node) => { cells.current[index] = node; }}
+                className="flow-calendar-cell" data-level={day.level} aria-label={label(day)}
+                aria-pressed={index === active} tabIndex={index === active ? 0 : -1}
+                style={{ gridColumn: Math.floor((index + offset) / 7) - start + 2, gridRow: (index + offset) % 7 + 2 }}
+                onFocus={() => choose(index)} onClick={() => choose(index)}
+                onPointerEnter={() => setHovered(index)} onKeyDown={(event) => move(event, index)}
+              />
+            );
+          })}
         </div>
       </div>
       <div className="flow-calendar-footer">
@@ -99,7 +137,7 @@ function Calendar({ days }: { days: Day[] }) {
           <span>More</span>
         </div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -127,7 +165,7 @@ export default function ContributionCalendar({ enabled }: { enabled: boolean }) 
           <Calendar days={query.data.days} />
         </>
       ) : (
-        <div className="flow-data-state" role="status">
+        <div className="flow-data-state" role="status" data-error={query.isError}>
           <p>{query.isError ? "The contribution calendar is temporarily unavailable." : "Loading contribution calendar…"}</p>
           {query.isError && <button type="button" className="flow-button" onClick={() => void query.refetch()}>Retry</button>}
         </div>

@@ -1,6 +1,6 @@
 ---
 name: web-development-studio
-description: Design, build, or improve interactive websites and full-stack web apps. Use for web pages, dashboards, responsive components, and user flows that span browser, API, and data storage.
+description: Design, build, or improve interactive websites and full-stack web apps. Use for web pages, dashboards, responsive components, web motion, product demos, UI visuals, and user flows that span browser, API, and data storage.
 ---
 
 # Web Development Studio
@@ -9,7 +9,10 @@ description: Design, build, or improve interactive websites and full-stack web a
 
 - Identify the audience, the main action, and what successful completion looks like. In an existing project, inspect the relevant routes, components, tokens, and conventions before changing them. Preserve the project's visual identity and interaction contracts unless the request changes them.
 - For a new surface, choose typography, spacing, color, and imagery that support the content and its hierarchy. Build responsive layouts around real content with clear actions and visible feedback. Use motion where it explains a state change or relationship, and preserve a usable reduced-motion path.
-- Choose specialist guidance only for the decisions at hand. Use Taste Skill for visual direction when the brief fits, Emil Kowalski's UI skills for interaction details and stress testing, Transitions.dev for motion recipes, and Jakub Krehel's skills for accessibility, typography, and interface review. Use Stageshow for product illustrations or demos. Use the installed Unslop skill when an existing interface feels generic or AI-generated, or when the user requests a visual cleanup. Apply its design audit to the affected screens and preserve their established brand and behavior. Apply the project brief and existing conventions when guidance conflicts.
+- Choose specialist guidance only for the decisions at hand. Use Taste Skill for visual direction when the brief fits, Emil Kowalski's UI skills for interaction details and stress testing, Transitions.dev for motion recipes, and Jakub Krehel's skills for accessibility, typography, and interface review. Use the installed Unslop skill when an existing interface feels generic or AI-generated, or when the user requests a visual cleanup. Apply its design audit to the affected screens and preserve their established brand and behavior. Apply the project brief and existing conventions when guidance conflicts.
+
+- For product demos and UI visuals, load the installed `stageshow` skill before designing the asset. Use it for product walkthroughs, animated cursor demos, and UI illustrations in heroes or feature cards. Match the product's visual language and check the asset at its intended display size. Use the implementation workflow below for functional interfaces.
+- For animation-heavy UI, motion graphics, exported video, or web 3D, consult [Web motion tools](references/web-motion.md). Choose a tool for the deliverable and the project's stack. Prefer the project's current motion primitives when they meet the brief, and use the specialist skills or libraries when they fill a concrete gap.
 
 ## Implement complete flows
 
