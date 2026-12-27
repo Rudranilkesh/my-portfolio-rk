@@ -49,13 +49,13 @@
   background: radial-gradient(ellipse at 80% 100%, #d9ec77, #d9ec77da 16%, #d9ec7780 31%, #d9ec7725 46%, transparent 62%),
     radial-gradient(ellipse at 20% 40%, #42937d, #42937dda 16%, #42937d80 32%, #42937d25 49%, transparent 65%), #0c433b;
 }
-.art-tasks .work-wash {
-  background: radial-gradient(ellipse at 10% 18%, #ffe19c, #ffe19cda 16%, #ffe19c80 32%, #ffe19c25 48%, transparent 64%),
-    radial-gradient(ellipse at 97% 82%, #389579, #389579da 14%, #38957980 28%, #38957925 42%, transparent 56%), #cfdfa3;
+.art-agentra .work-wash {
+  background: radial-gradient(ellipse at 10% 18%, #e5efd1, #e5efd1da 16%, #e5efd180 32%, #e5efd125 48%, transparent 64%),
+    radial-gradient(ellipse at 97% 82%, #174846, #174846da 14%, #17484680 28%, #17484625 42%, transparent 56%), #74b9a1;
 }
 .work-etching { stroke: #fffef8a1; stroke-width: .8; }
 .art-links .work-etching { scale: -1 1; }
-.art-tasks .work-etching { scale: 1 -1; }
+.art-agentra .work-etching { scale: 1 -1; }
 #projects .work-print {
   position: relative;
   display: block;
@@ -93,7 +93,15 @@
 .work-print .spotlight { border-radius: 3px 3px 9px 9px; border-color: #18392c22; }
 .work-print .spotlight img { display: block; aspect-ratio: 16 / 9; }
 .work-print .spotlight img[hidden] { display: none; }
-.work-print .spotlight:has(img[hidden])::before { content: "Preview unavailable. Open the project ↗"; display: block; padding: 24px; }
+.work-print .spotlight:has(img[hidden])::before { content: "Watch demo"; display: block; padding: 24px; }
+.agentra-screens { display: grid; gap: 16px; margin-bottom: 14px; }
+#projects .agentra-screens a { width: 100%; flex-wrap: wrap; font-weight: 500; color: var(--accent); }
+.agentra-screens img { width: 100%; height: auto; border-radius: 8px; }
+#projects .link-theater[data-video=true] { width: min(94vw, 560px, max(280px, 73svh - 120px)); }
+.link-theater[data-video=true] .demo-frame { min-height: 0; background: #08152b; color: #fffef8; }
+.link-theater video { display: block; width: 100%; height: auto; max-height: 72svh; aspect-ratio: 4 / 5; }
+.link-theater video:focus-visible { outline-offset: -4px; }
+.link-theater[data-video=true] .demo-replay { display: flex; }
 
 /* All prints share the left track. The article text alone determines scroll distance. */
 #projects[data-stack] .work-list {

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 // https://reactbits.dev/components/spotlight-card
 export default function SpotlightCard({ children }: { children: ReactNode }) {
   return (
-    <div className="spotlight" onPointerMove={event => {
+    <span className="spotlight" onPointerMove={event => {
       if (event.pointerType === "touch") return;
       const card = event.currentTarget;
       const bounds = card.getBoundingClientRect();
@@ -12,6 +12,6 @@ export default function SpotlightCard({ children }: { children: ReactNode }) {
       card.style.setProperty("--spot-y", `${event.clientY - bounds.top}px`);
     }}>
       {children}
-    </div>
+    </span>
   );
 }

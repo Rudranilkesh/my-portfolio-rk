@@ -8,8 +8,29 @@ export const socials = [
 ] as const;
 export const projects = [
   {
-    id: "socialsync-ai",
+    id: "agentra",
     number: "01",
+    title: "Agentra",
+    category: "AI automation",
+    kind: "Full-stack · Multi-agent automation",
+    tech: ["React", "Node.js", "MongoDB", "OpenRouter", "Stagehand"],
+    description:
+      "Give an AI agent a research task in plain English. Follow the pages it visits, check the sources behind its answer and download the results as a report.",
+    features: [
+      "Create agents from templates and choose their tools.",
+      "Monitor each step, cancel a task or retry a failed run.",
+      "Export reports as CSV, JSON or plain text.",
+    ],
+    focus: "Browser automation and research with traceable sources",
+    note: "I built the React dashboard and the Node.js API. The agent uses OpenRouter to plan a task, then drives a Browserbase session with Stagehand. The dashboard shows each tool call alongside the result.",
+    github: "https://github.com/Rudranilkesh/multiagent-task",
+    live: "https://agentra-rosy.vercel.app/",
+    preview: "agentra",
+    image: "agentra-home.webp",
+  },
+  {
+    id: "socialsync-ai",
+    number: "02",
     title: "SocialSync AI",
     category: "Web apps",
     kind: "Full-stack · AI & social publishing",
@@ -26,10 +47,11 @@ export const projects = [
     github: "https://github.com/Rudranilkesh/Ai-Powered-Social-Media-Manager",
     live: "https://ai-powered-social-media-manager.vercel.app/",
     preview: "social",
+    image: "socialsync-ai.jpg",
   },
   {
     id: "url-shortener",
-    number: "02",
+    number: "03",
     title: "URL Shortener",
     category: "Web apps",
     kind: "Full-stack · Link utility",
@@ -46,23 +68,7 @@ export const projects = [
     github: "https://github.com/Rudranilkesh/URL_SHORTNER",
     live: "https://url-shortner-46zy.onrender.com",
     preview: "links",
-  },
-  {
-    id: "taskflow",
-    number: "03",
-    title: "Taskflow",
-    category: "Productivity",
-    kind: "Vanilla JavaScript · Task manager",
-    tech: ["JavaScript", "HTML", "CSS"],
-    description:
-      "Organize work in a board with Pending, Doing, and Completed columns. Categorize tasks and see how much work remains at a glance.",
-    features: ["Three-stage task board", "Task categories", "Progress totals"],
-    focus: "DOM interactions and task state",
-    note: "An exercise in building an interactive application without a frontend framework: structuring the interface, handling events, and keeping the displayed task list in sync with user actions.",
-    github:
-      "https://github.com/Rudranilkesh/js_practice/tree/main/DOM/dom_assignment_1",
-    live: "https://taskflowrk.vercel.app/",
-    preview: "tasks",
+    image: "url-shortener.jpg",
   },
 ] as const;
 export type Project = (typeof projects)[number];

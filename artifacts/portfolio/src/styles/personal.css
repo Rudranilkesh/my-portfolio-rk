@@ -183,7 +183,7 @@ body:has(.link-theater[open]) { overflow: hidden; }
 .personal .hero-voice-transcript summary { padding: 0; }
 .personal .hero-voice-transcript p { background: #051b14ad; color: var(--ink); font-size: var(--type-small); }
 .personal main > section, .personal footer { padding: 52px 0; }
-.spotlight { position: relative; border-radius: 12px; overflow: hidden; border: var(--rule); }
+.spotlight { display: block; position: relative; border-radius: 12px; overflow: hidden; border: var(--rule); }
 .spotlight img { aspect-ratio: 16/10; width: 100%; object-fit: cover; object-position: top; transition: transform var(--duration-fast) var(--ease-smooth-out); }
 .spotlight::after {
   content: "";
