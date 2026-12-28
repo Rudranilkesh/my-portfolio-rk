@@ -6,10 +6,10 @@ const isVisitorId = (value: unknown): value is string => typeof value === "strin
 
 router.get("/likes", async (req, res) => {
   const visitorId = req.query.visitorId;
-  if (!isVisitorId(visitorId)) { res.status(400).json({ error: "Invalid visitor ID" }); return; }
+  if (!isVisitorId(visitorId) || Object.keys(req.query).length !== 1) { res.status(400).json({ error: "Invalid visitor ID" }); return; }
   try {
     const [record, count] = await Promise.all([
-      PortfolioLike.findOne({ visitorId }), PortfolioLike.countDocuments({ liked: true }),
+      PortfolioLike.findOne({ visitorId: visitorId.toLowerCase() }), PortfolioLike.countDocuments({ liked: true }),
     ]);
     res.json({ count, liked: record?.liked === true });
   } catch { res.status(500).json({ error: "Failed to fetch likes" }); }
@@ -18,15 +18,16 @@ router.get("/likes", async (req, res) => {
 // Set the desired state, rather than incrementing: retries cannot add extra likes.
 router.post("/likes", async (req, res) => {
   const { visitorId, liked } = req.body ?? {};
-  if (!isVisitorId(visitorId) || typeof liked !== "boolean") {
+  if (!isVisitorId(visitorId) || typeof liked !== "boolean" || Object.keys(req.body).length !== 2) {
     res.status(400).json({ error: "Invalid like request" }); return;
   }
   try {
+    const filter = { visitorId: visitorId.toLowerCase() };
     try {
-      await PortfolioLike.findOneAndUpdate({ visitorId }, { $set: { liked } }, { upsert: true, runValidators: true });
+      await PortfolioLike.findOneAndUpdate(filter, { $set: { liked } }, { upsert: true, runValidators: true });
     } catch (error) {
       if ((error as { code?: number }).code !== 11000) throw error;
-      await PortfolioLike.updateOne({ visitorId }, { $set: { liked } });
+      await PortfolioLike.updateOne(filter, { $set: { liked } });
     }
     const count = await PortfolioLike.countDocuments({ liked: true });
     res.json({ count, liked });

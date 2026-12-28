@@ -1,4 +1,5 @@
 import express, { type ErrorRequestHandler, type Express } from "express";
+import { rateLimit } from "express-rate-limit";
 import cors from "cors";
 import pinoHttp from "pino-http";
 import router from "./routes";
@@ -11,6 +12,9 @@ const frontendOrigin = new URL(
 ).origin;
 
 app.disable("x-powered-by");
+// Trust only Render's nearest ingress. Local requests use the socket address.
+if (process.env.RENDER === "true") app.set("trust proxy", 1);
+app.set("query parser", "simple");
 
 app.use(
   pinoHttp({
@@ -39,8 +43,21 @@ app.use((_req, res, next) => {
   next();
 });
 app.use(cors({ origin: frontendOrigin, methods: ["GET", "POST", "OPTIONS"] }));
-app.use(express.json({ limit: "8kb" }));
-app.use(express.urlencoded({ extended: false, limit: "8kb" }));
+
+function counterLimit(limit: number) {
+  return rateLimit({
+    windowMs: 60_000,
+    limit,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
+    message: { error: "Too many requests. Try again in a minute." },
+  });
+}
+
+// Bound database work before parsing bodies. Keep health checks independent.
+app.use(["/api/likes", "/api/visitors"], counterLimit(120));
+app.post("/api/likes", counterLimit(20), express.json({ limit: "8kb" }));
+app.post("/api/visitors/hit", counterLimit(30), express.json({ limit: "8kb" }));
 
 app.get("/", sendHealth);
 app.use("/api", router);
