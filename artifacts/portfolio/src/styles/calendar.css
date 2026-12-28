@@ -4,6 +4,7 @@
   --calendar-2: hsl(var(--secondary) / .58);
   --calendar-3: hsl(var(--secondary));
   --calendar-4: hsl(var(--primary));
+  container-type: inline-size;
   min-width: 0;
   background: transparent;
 }
@@ -42,7 +43,7 @@
 .flow-calendar-grid {
   display: grid;
   gap: 3px;
-  grid-template-rows: 20px repeat(7, auto);
+  grid-template-rows: 20px repeat(7, var(--day-size));
   align-items: center;
   padding-inline-end: 5px;
 }
@@ -59,7 +60,7 @@
   border-radius: 3px;
   aspect-ratio: 1;
 }
-.flow-calendar-cell { min-width: 0; }
+.flow-calendar-cell { min-width: 0; width: 100%; height: 100%; }
 .flow-calendar-cell:is(:hover, [aria-pressed="true"]) { border-color: hsl(var(--foreground)); }
 .personal .flow-calendar-cell:focus-visible {
   outline-width: 2px;
@@ -90,7 +91,36 @@
   font-weight: 500;
 }
 .flow-calendar-source:hover { text-decoration: underline; text-underline-offset: 4px; }
-.flow-contribution-panel .flow-data-state { min-height: 210px; padding-block: 24px; }
+.calendar-body {
+  --day-size: 23px;
+  --calendar-height: calc(7 * var(--day-size) + 128px + 3.5rem);
+  min-height: var(--calendar-height);
+}
+@container (min-width: 760px) {
+  .calendar-body { --day-size: clamp(14px, 1.54cqw, 16px); }
+}
+@container (min-width: 966px) {
+  .calendar-body { --calendar-height: calc(7 * var(--day-size) + 84px + 3.5rem); }
+}
+@container (max-width: 460px) {
+  .calendar-body { --calendar-height: calc(7 * var(--day-size) + 128px + 7rem); }
+  .calendar-pages span { text-align: center; }
+  .calendar-pages button { flex: none; }
+}
+.flow-contribution-panel .flow-data-state {
+  min-height: var(--calendar-height);
+  display: grid;
+  align-content: center;
+  justify-items: start;
+}
+.calendar-skeleton {
+  width: 100%;
+  height: calc((var(--day-size) + 3px) * 7);
+  background: var(--calendar-0);
+  mask: repeating-linear-gradient(90deg, black 0 var(--day-size), transparent 0 calc(var(--day-size) + 3px)),
+    repeating-linear-gradient(black 0 var(--day-size), transparent 0 calc(var(--day-size) + 3px));
+  mask-composite: intersect;
+}
 
 /* Reveal the whole grid as one painted layer. */
 @media (prefers-reduced-motion: no-preference) {

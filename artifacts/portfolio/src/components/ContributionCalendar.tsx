@@ -12,12 +12,12 @@ const weekDays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 type Day = { date: string; count: number; level: number };
 
 async function fetchCalendar(signal: AbortSignal) {
-  const response = await fetch(snapshotUrl, { signal, cache: "no-cache" });
+  const response = await fetch(snapshotUrl, { signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]), cache: "no-cache" });
   if (!response.ok) throw new Error("Contribution calendar unavailable.");
   const snapshot: { total: number; days: Day[] } = await response.json();
-  if (!Array.isArray(snapshot.days) || !snapshot.days.length || snapshot.days.length > 380 ||
-      snapshot.days.some((day) => !day || !/^\d{4}-\d{2}-\d{2}$/.test(day.date) ||
-        !Number.isFinite(Date.parse(day.date)) || !Number.isSafeInteger(day.count) || day.count < 0 ||
+  if (!Array.isArray(snapshot.days) || snapshot.days.length > 380 ||
+      snapshot.days.some((day) => !day || typeof day.date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day.date) ||
+        !Number.isFinite(Date.parse(day.date)) || new Date(day.date).toISOString().slice(0, 10) !== day.date || !Number.isSafeInteger(day.count) || day.count < 0 ||
         !Number.isInteger(day.level) || day.level < 0 || day.level > 4) ||
       snapshot.days.reduce((sum, day) => sum + day.count, 0) !== snapshot.total) {
     throw new Error("Invalid contribution calendar.");
@@ -159,17 +159,30 @@ export default function ContributionCalendar({ enabled }: { enabled: boolean }) 
           <SiGithub aria-hidden="true" /> View on GitHub <ArrowUpRight aria-hidden="true" />
         </a>
       </div>
-      {query.data ? (
-        <>
-          <p className="flow-calendar-total"><strong>{query.data.total.toLocaleString()}</strong> contributions in the last year</p>
-          <Calendar days={query.data.days} />
-        </>
-      ) : (
-        <div className="flow-data-state" role="status" data-error={query.isError}>
-          <p>{query.isError ? "The contribution calendar is temporarily unavailable." : "Loading contribution calendar…"}</p>
-          {query.isError && <button type="button" className="flow-button" onClick={() => void query.refetch()}>Retry</button>}
-        </div>
-      )}
+      <div className="calendar-body" aria-busy={query.isFetching}>
+        {query.data && query.data.days.length > 0 ? (
+          <>
+            <p className="flow-calendar-total"><strong>{query.data.total.toLocaleString()}</strong> contributions in the last year</p>
+            <Calendar days={query.data.days} />
+          </>
+        ) : (
+          <div className="flow-data-state" role="status" data-error={query.isError}>
+            {query.isPending ? (
+              <>
+                <span className="sr-only">Loading contribution calendar…</span>
+                <div aria-hidden="true" className="calendar-skeleton" />
+              </>
+            ) : (
+              <>
+                <p>{query.isError ? "The contribution calendar is temporarily unavailable." : "No GitHub activity to show yet."}</p>
+                <button type="button" disabled={query.isFetching} onClick={() => void query.refetch()}>
+                  {query.isFetching ? "Refreshing…" : query.isError ? "Retry" : "Refresh"}
+                </button>
+              </>
+            )}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

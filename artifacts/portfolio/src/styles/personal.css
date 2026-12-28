@@ -63,7 +63,7 @@ body:has(.personal) {
 }
 .personal :is(code, kbd, samp, .folio, .link-field, .link-result > span) { font-family: var(--font-mono); }
 .personal :is(small, .pulse-heart__count) { font-size: var(--type-small); }
-.personal :is(.credits, small, .availability, .folio, .flow-education-score, .flow-credential-action, .hero-voice, [role=status], .demo-bar p) { font-weight: 500; }
+.personal :is(.credits, small, .availability, .folio, .flow-education-score, .flow-credential-action, .hero-voice, [role=status]) { font-weight: 500; }
 .personal :is(.status-error, [data-error=true], [aria-label^="Retry loading"], [role=status][data-error=true]) { color: var(--error); }
 .personal :is(q, blockquote) { hanging-punctuation: first last; }
 @supports not (hanging-punctuation: first) {
@@ -111,19 +111,9 @@ body:has(.personal) {
   padding-bottom: clamp(96px, 10vw, 150px);
 }
 .personal #projects { border-top: 0; }
-.work-heading, .demo-bar { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.work-heading { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
 .work-heading { flex-wrap: wrap; margin-bottom: 32px; }
 .personal .work-heading h2 { margin: 0; }
-.demo-bar .demo-replay { flex-shrink:0; }
-.link-theater { margin: auto; width: min(560px, 94vw); max-height: 92svh; border-radius: 18px; background: hsl(var(--background)); color: var(--ink); }
-.link-theater::backdrop { background: #031912b8; }
-body:has(.link-theater[open]) { overflow: hidden; }
-.demo-bar { padding: 8px 16px; }
-.demo-bar button { min-height: 44px; min-width: 44px; justify-content: center; }
-.demo-bar p { color: var(--muted); font-size: var(--type-small); max-width: 38ch; }
-.demo-replay { font-size: var(--type-small); }
-.demo-frame { display: grid; place-items: center; min-height: 240px; }
-@media (prefers-reduced-motion: reduce) { .personal .demo-replay { display: none; } }
 .personal nav { gap: clamp(14px, 3vw, 34px); flex-wrap: wrap; font-size: var(--type-small); font-weight: 500; }
 .personal nav :is(a, button) { min-height: 40px; }
 .personal nav button { padding: 8px; }
@@ -418,4 +408,23 @@ html:not([data-theme="dark"]) .theme-swap svg:first-child { opacity: 0; transfor
   @keyframes ink-in { from { opacity: .35; transform: translateY(8px); } }
   @keyframes print-in { from { transform: translateY(10px) rotate(-1deg) scale(.98); } }
   @keyframes develop { from { opacity: .75; } to { opacity: 0; visibility: hidden; } }
+}
+
+#views > div { min-inline-size: 4.5rem; min-height: 44px; }
+#views { min-width: 0; }
+.counter-skeleton {
+  width: 3ch;
+  height: .85em;
+  background: hsl(var(--primary) / .14);
+  color: transparent;
+  border-radius: 4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .counter-skeleton, .calendar-skeleton { animation: loading-pulse 1s ease-in-out alternate infinite; }
+  @keyframes loading-pulse { to { opacity: .45; } }
+  .missing-page, .calendar-body > .flow-data-state {
+    animation: ink-in var(--duration-fast) var(--ease-smooth-out) backwards;
+  }
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; }
 }

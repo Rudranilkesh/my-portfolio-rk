@@ -21,6 +21,7 @@ function visitorIdentity() {
   }
 }
 async function readResponse(response: Response): Promise<LikeState> {
+  if (response.status === 429) throw new Error("rate-limit");
   if (!response.ok) throw new Error("Like counter unavailable");
   const value = await response.json();
   if (
@@ -44,8 +45,11 @@ export default function HeroLikeCounter() {
   const load = async (signal?: AbortSignal) => {
     setStatus("loading");
     try {
+      const timeout = AbortSignal.timeout(65_000);
       const result = await readResponse(
-        await fetch(`/api/likes?visitorId=${identity.current}`, { signal }),
+        await fetch(`/api/likes?visitorId=${identity.current}`, {
+          signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+        }),
       );
       if (mounted.current && !signal?.aborted) {
         setState(result);
@@ -79,6 +83,7 @@ export default function HeroLikeCounter() {
       const result = await readResponse(
         await fetch("/api/likes", {
           method: "POST",
+          signal: AbortSignal.timeout(65_000),
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ visitorId: identity.current, liked }),
         }),
@@ -88,11 +93,12 @@ export default function HeroLikeCounter() {
         setStatus("ready");
         setMessage(liked ? "Thanks for the love!" : "Like removed.");
       }
-    } catch {
+    } catch (error) {
       if (mounted.current) {
         setState(previous);
-      setStatus("save-error");
-        setMessage("Couldn’t save. Please try again.");
+        setStatus("save-error");
+        setMessage(error instanceof Error && error.message === "rate-limit"
+          ? "Too many attempts. Try again in a minute." : "Couldn’t save. Please try again.");
       }
     } finally {
       pending.current = false;
@@ -115,6 +121,7 @@ export default function HeroLikeCounter() {
         label="Like this portfolio"
         className="hero-pulse-heart"
       />
+      {status === "loading" && <span className="counter-skeleton" aria-hidden="true" />}
       <span className={status === "save-error" ? "status-error" : "sr-only"} role="status">
         {status === "loading"
           ? "CONNECTING…"

@@ -70,7 +70,7 @@ export default function VisitorCounter() {
       ) : (
         <span role="status" title={label}>
           <Eye aria-hidden="true" />
-          <span aria-hidden="true">{value}</span>
+          <span aria-hidden="true" className={status === "loading" ? "counter-skeleton" : undefined}>{value}</span>
           <span className="sr-only">{label}</span>
         </span>
       )}
