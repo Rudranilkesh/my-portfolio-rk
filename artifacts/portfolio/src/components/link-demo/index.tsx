@@ -5,6 +5,7 @@ import type { Act } from "./kit/act";
 import "./form.css";
 
 const address = "rudranildev.vercel.app/#projects";
+const rest = { wide: { x: 500, y: 365 }, compact: { x: 306, y: 355 } };
 const initial = { url: "", focused: false, busy: false, ready: false, copied: false };
 const poster = { ...initial, url: address, ready: true, copied: true };
 
@@ -28,13 +29,15 @@ async function shorten(a: Act<typeof initial>) {
   a.mark("copied");
   await a.move({ at: "copy", x: -.55, y: .75 });
   await a.wait(2200);
+  await a.move(rest);
+  await a.snap(initial);
 }
 
 export default function LinkDemo() {
   return (
     <Stage width={560} height={400} compact={{ below: 560, width: 358, height: 386 }}
-      initial={initial} poster={poster} script={shorten} play="once"
-      cursor={{ at: { wide: { x: 500, y: 365 }, compact: { x: 306, y: 355 } }, idle: 900 }}
+      initial={initial} poster={poster} script={shorten} play="loop"
+      cursor={{ at: rest, idle: 900 }}
       accent="#23654b" className="link-film">
       {(s) => (
         <Window url="url-shortner-46zy.onrender.com" className="link-window">

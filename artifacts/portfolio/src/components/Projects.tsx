@@ -1,50 +1,45 @@
 import { lazy, memo, Suspense, useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Github, Play, Plus, RotateCcw, X } from "lucide-react";
+import { ArrowUpRight, Github, Play, Plus, Square } from "lucide-react";
 import { projects, type Project } from "@/data/portfolio";
 import SpotlightCard from "./ui/SpotlightCard";
 
 function AgentraDemo() {
-  const [failed, setFailed] = useState(false);
-  if (failed) return <p role="alert">Video unavailable. Try replaying or open the live demo.</p>;
+  const [state, setState] = useState<"loading" | "playing" | "failed">("loading");
+  const video = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const player = video.current!;
+    player.play().catch(() => {
+      if (player.isConnected && player.paused) setState("failed");
+    });
+  }, []);
+
+  if (state === "failed") return <p className="preview-error" role="alert">Preview unavailable. Open the live demo.</p>;
   return (
-    <video
-      aria-label="Agentra demo. Create a research agent, choose its tools and check the source of its answer."
-      src="/assets/projects/agentra-launch.mp4"
-      poster="/assets/projects/agentra-poster.webp"
-      width="1080" height="1350" autoPlay muted playsInline controls
-      onError={() => setFailed(true)}
-    />
+    <video ref={video} src="/assets/projects/agentra-launch.mp4"
+      width="1080" height="1350" muted playsInline loop
+      data-ready={state === "playing"}
+      onPlaying={() => setState("playing")} onError={() => setState("failed")} />
   );
 }
 
 const demos = {
-  agentra: {
-    description: "From a research question to a cited answer in Agentra. 30 seconds, silent.",
-    Demo: AgentraDemo,
-  },
-  social: {
-    description: "Simulation of linking LinkedIn, drafting with AI and publishing on schedule.",
-    Demo: lazy(() => import("./link-demo/SocialDemo")),
-  },
-  links: {
-    description: "Demo only. The link is shortened and copied in the animation.",
-    Demo: lazy(() => import("./link-demo")),
-  },
+  agentra: AgentraDemo,
+  social: lazy(() => import("./link-demo/SocialDemo")),
+  links: lazy(() => import("./link-demo")),
 };
 
-const ProjectEntry = memo(function ProjectEntry({ project }: { project: Project }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [take, setTake] = useState(0);
-  const { Demo, description } = demos[project.preview];
-  const label = `demo-${project.id}`;
-  const isVideo = project.preview === "agentra";
-  function watch() {
-    setTake(1);
-    dialog.current?.showModal();
-  }
+type PreviewProps = {
+  project: Project;
+  current: boolean;
+  playing: boolean;
+  play: (id: Project["id"] | null) => void;
+};
+
+const ProjectEntry = memo(function ProjectEntry(props: PreviewProps) {
+  const { project } = props;
   return (
     <article>
-      <Preview project={project} watch={watch} />
+      <Preview {...props} />
       <div className="work-copy" id={`work-${project.id}`}>
         <h3><a href={project.live} target="_blank" rel="noreferrer">{project.title} <ArrowUpRight /></a></h3>
         <p>{project.description}</p>
@@ -53,29 +48,13 @@ const ProjectEntry = memo(function ProjectEntry({ project }: { project: Project 
           <summary>How I built it <Plus size={17} /></summary>
           <p>{project.note}</p>
           <ul>{project.features.map(feature => <li key={feature}>{feature}</li>)}</ul>
-          {isVideo && <AgentraScreens />}
+          {project.preview === "agentra" && <AgentraScreens />}
         </details>
         <div className="project-links">
-          <button type="button" className="watch-link" aria-label={`Watch demo of ${project.title}`} aria-haspopup="dialog" onClick={watch}>
-            <Play size={14} fill="currentColor" /> Watch demo
-          </button>
-          <a href={project.live} target="_blank" rel="noreferrer">Live demo <ArrowUpRight /></a>
+          <a className="live-link" href={project.live} target="_blank" rel="noreferrer">Live demo <ArrowUpRight /></a>
           <a href={project.github} target="_blank" rel="noreferrer"><Github /> Code</a>
         </div>
       </div>
-      <dialog ref={dialog} className="link-theater" data-video={isVideo} aria-labelledby={label} onClose={() => setTake(0)}>
-        <div className="demo-bar">
-          <strong id={label}>{project.title}</strong>
-          <button type="button" aria-label="Close demo" onClick={() => dialog.current?.close()}><X size={20}/></button>
-        </div>
-        <div className="demo-frame" aria-hidden={isVideo ? undefined : true}>
-          {take > 0 && <Suspense fallback={<span>Loading demo…</span>}><Demo key={take} /></Suspense>}
-        </div>
-        <div className="demo-bar">
-          <p>{description}</p>
-          <button type="button" className="demo-replay" onClick={() => setTake(n => n + 1)}><RotateCcw size={15}/> Replay</button>
-        </div>
-      </dialog>
     </article>
   );
 });
@@ -95,11 +74,30 @@ function AgentraScreens() {
   );
 }
 
-function Preview({ project, watch }: { project: Project; watch: () => void }) {
+function Preview({ project, current, playing, play }: PreviewProps) {
+  const Demo = demos[project.preview];
+  const control = useRef<HTMLButtonElement>(null);
+  const stop = () => play(null);
+
+  useEffect(() => {
+    if (!playing) return;
+    const button = control.current!;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) play(null);
+    });
+    const hide = () => { if (document.hidden) play(null); };
+    observer.observe(button);
+    document.addEventListener("visibilitychange", hide);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", hide);
+    };
+  }, [playing, play]);
+
   const host = new URL(project.live).hostname;
   const suffix = host.indexOf(".");
   return (
-    <div className={`work-art art-${project.preview}`}>
+    <div className={`work-art art-${project.preview}`} data-current={current} data-playing={playing}>
       <div className="work-wash">
         <svg className="work-etching" viewBox="0 0 600 450" fill="none" preserveAspectRatio="none" aria-hidden="true">
           {Array.from({ length: 24 }, (_, i) => (
@@ -108,23 +106,41 @@ function Preview({ project, watch }: { project: Project; watch: () => void }) {
           ))}
         </svg>
       </div>
-      <button type="button" className="work-print" onClick={watch} aria-haspopup="dialog" tabIndex={-1} aria-label={`Play ${project.title} preview`}>
+      <div className="work-print" aria-hidden="true">
         <span className="print-bar">
           <i />
           <span className="print-host" title={host}><span>{host.slice(0, suffix)}</span>{host.slice(suffix)}</span>
-          <Play fill="currentColor" />
+          {playing ? <Square fill="currentColor" /> : <Play fill="currentColor" />}
         </span>
         <SpotlightCard>
           <img src={`/assets/projects/${project.image}`} alt="" loading="lazy" decoding="async" width="1280" height="720"
             onError={event => { event.currentTarget.hidden = true; }} />
         </SpotlightCard>
-      </button>
+      </div>
+      {playing && (
+        <div className="work-film" data-ss-wide="" data-ss-fill="">
+          <Suspense fallback={null}><Demo /></Suspense>
+        </div>
+      )}
+      <button ref={control} type="button" className="preview-control"
+        aria-label={`${playing ? "Stop" : "Play"} ${project.title} preview`}
+        onPointerEnter={event => {
+          if (event.pointerType === "mouse" && !event.buttons && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            play(project.id);
+          }
+        }}
+        onPointerLeave={event => { if (playing && event.pointerType === "mouse") stop(); }}
+        onClick={() => play(playing ? null : project.id)}
+        onBlur={() => { if (playing) stop(); }}
+        onKeyDown={event => { if (event.key === "Escape" && playing) stop(); }}
+      />
     </div>
   );
 }
 
 export default function Projects() {
   const section = useRef<HTMLElement>(null);
+  const [playing, play] = useState<Project["id"] | null>(null);
   const [current, setCurrent] = useState(0);
 
   useEffect(() => {
@@ -141,7 +157,12 @@ export default function Projects() {
         return image.decode();
       });
       Promise.all([import("./projectMotion"), Promise.allSettled(ready)]).then(([{ projectMotion }]) => {
-        if (!cancelled) dispose = projectMotion(root, setCurrent);
+        if (!cancelled) dispose = projectMotion(root, index => {
+          if (root.hasAttribute("data-stack")) {
+            play(id => id === projects[index].id ? id : null);
+          }
+          setCurrent(index);
+        });
       }).catch(() => { /* Keep inline previews if the motion chunk is unavailable. */ });
     }, { rootMargin: "600px" });
     observer.observe(root);
@@ -163,7 +184,10 @@ export default function Projects() {
         </nav>
       </div>
       <div className="work-list" style={{ gridTemplateRows: `repeat(${projects.length}, auto)` }}>
-        {projects.map(project => <ProjectEntry key={project.id} project={project} />)}
+        {projects.map((project, index) => (
+          <ProjectEntry key={project.id} project={project} current={index === current}
+            playing={playing === project.id} play={play} />
+        ))}
       </div>
     </section>
   );

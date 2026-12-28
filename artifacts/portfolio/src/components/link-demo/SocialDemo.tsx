@@ -9,6 +9,7 @@ import "./social.css";
 const prompt = "Share my new portfolio";
 const caption = "My portfolio is live! See how I built a URL shortener and an AI publishing tool.";
 type Step = keyof typeof scenes;
+const rest = { wide: { x: 90, y: 280 }, compact: { x: 50, y: 250 } };
 const initial = { step: "connect" as Step, idea: "", focused: false, leaving: false };
 const poster: typeof initial = { ...initial, idea: prompt, step: "published" };
 
@@ -43,6 +44,8 @@ async function publish(a: Act<typeof initial>) {
   await a.wait(1600);
   await transition("published");
   await a.wait(2400);
+  await a.move(rest);
+  await a.snap(initial);
 }
 
 const scenes = {
@@ -61,8 +64,8 @@ const scenes = {
 export default function SocialDemo() {
   return (
     <Stage width={560} height={420} compact={{ below: 560, width: 358, height: 425 }}
-      initial={initial} poster={poster} script={publish} play="once"
-      cursor={{ at: { wide: { x: 90, y: 280 }, compact: { x: 50, y: 250 } }, idle: 900 }}
+      initial={initial} poster={poster} script={publish} play="loop"
+      cursor={{ at: rest, idle: 900 }}
       accent="#7a2e2a" className="link-film">
       {({ step, idea, focused, leaving }, _, layout) => {
         const [heading, hint, action] = scenes[step];

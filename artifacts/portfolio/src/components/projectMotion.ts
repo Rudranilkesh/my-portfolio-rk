@@ -11,6 +11,13 @@ export function projectMotion(root: HTMLElement, select: (index: number) => void
   const prints = root.querySelectorAll(".work-print");
   const washes = root.querySelectorAll(".work-wash");
 
+  const selectProject = (index: number, stacked: boolean) => {
+    art.forEach((node, i) => {
+      node.querySelector<HTMLButtonElement>(".preview-control")!.disabled = stacked && i !== index;
+    });
+    select(index);
+  };
+
   media.add({
     desktop: "(min-width: 801px) and (min-height: 560px)",
     motion: "(prefers-reduced-motion: no-preference)",
@@ -23,14 +30,14 @@ export function projectMotion(root: HTMLElement, select: (index: number) => void
     const halfGap = () => parseFloat(getComputedStyle(list).rowGap) / 2;
     const center = () => innerHeight / 2 + (stack ? halfGap() : 0);
     const travel = () => Math.min(165, innerHeight * .18);
-    select(0);
+    selectProject(0, stack);
     rows.forEach((row, index) => {
       if (!index) return;
       const trigger = stack ? row : art[index];
       ScrollTrigger.create({
         trigger, start: () => `top ${center()}`,
-        onEnter: () => select(index),
-        onLeaveBack: () => select(index - 1),
+        onEnter: () => selectProject(index, stack),
+        onLeaveBack: () => selectProject(index - 1, stack),
       });
       if (!stack) return;
 
